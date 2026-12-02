@@ -1,8 +1,11 @@
 import { Avatar, Menu, Portal, Text } from '@chakra-ui/react';
-import { ChevronRight, Logout, Monitor, Moon, Sun } from 'pixelarticons/react';
+import { useNavigate } from '@tanstack/react-router';
+import { ChevronRight, Lightbulb, Logout, Monitor, Moon, Sun } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
 import { useColorMode } from '@/components/color-mode';
+import { setGuideHidden } from '@/shared/guide';
 import { useMe } from '@/modules/workspaces/api';
+import { useWorkspace } from '@/modules/workspaces/context';
 import { useAuth } from '@/modules/auth';
 
 const MODES = [
@@ -16,10 +19,16 @@ export function UserMenu() {
   const { signOut } = useAuth();
   const me = useMe();
   const { preference, setColorMode } = useColorMode();
+  const { id, slug } = useWorkspace();
+  const navigate = useNavigate();
+  const showGuide = () => {
+    setGuideHidden(id, false);
+    void navigate({ to: '/w/$slug', params: { slug } });
+  };
   const who = me.name ?? me.email ?? t('shell.account');
   return (
     <Menu.Root positioning={{ placement: 'bottom-end' }}>
-      <Menu.Trigger rounded="full" aria-label={t('shell.account')}>
+      <Menu.Trigger rounded="full" aria-label={t('shell.account')} data-testid="user-menu">
         <Avatar.Root size="sm">
           <Avatar.Fallback name={who} />
         </Avatar.Root>
@@ -58,6 +67,10 @@ export function UserMenu() {
                 </Menu.Positioner>
               </Portal>
             </Menu.Root>
+            <Menu.Item value="guide" onSelect={showGuide} data-testid="user-menu-guide">
+              <Lightbulb />
+              {t('shell.guide')}
+            </Menu.Item>
             <Menu.Item value="sign-out" onSelect={signOut}>
               <Logout />
               {t('dashboard.signOut')}

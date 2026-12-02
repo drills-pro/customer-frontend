@@ -27,6 +27,8 @@ export const config = defineConfig({
       fontFamily: 'body',
       textStyle: 'body',
     },
+    // The tour's backdrop and spotlight are absolutely positioned in page coordinates; Ark needs the body as their box.
+    body: { position: 'relative' },
     '*::selection': { bg: 'brand-soft', color: 'ink' },
     '*::placeholder, *[data-placeholder]': { color: 'fg.muted', opacity: 1 },
     // Pixel art: never smoothed.

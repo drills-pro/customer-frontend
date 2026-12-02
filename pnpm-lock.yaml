@@ -166,6 +166,9 @@ importers:
 
   .:
     dependencies:
+      '@ark-ui/react':
+        specifier: 5.39.0
+        version: 5.39.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@chakra-ui/charts':
         specifier: 3.37.0
         version: 3.37.0(@chakra-ui/react@3.37.0(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.0)(supports-color@10.2.2))(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(recharts@3.10.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react-is@16.13.1)(react@19.3.0)(redux@5.0.1))

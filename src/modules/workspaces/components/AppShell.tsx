@@ -6,8 +6,13 @@ import { useTranslation } from 'react-i18next';
 import { AppIcon, Wordmark } from '@/brand/Bit';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { useCan, useWorkspace } from '@/modules/workspaces/context';
+import { tourTarget, TourTarget } from '@/shared/tour';
+import { TourHost } from '@/shared/ui/Tour';
 import { UserMenu } from './UserMenu';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
+
+/** The nav items a tour can point at, by item id. */
+const NAV_TOUR_TARGETS: Partial<Record<string, TourTarget>> = { projects: TourTarget.NavProjects };
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation();
@@ -32,6 +37,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         <Box
           key={i.to}
           data-testid={`shell-nav-${i.id}`}
+          {...tourTarget(NAV_TOUR_TARGETS[i.id])}
           asChild
           display="flex"
           alignItems="center"
@@ -175,6 +181,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </Box>
       </Flex>
+      <TourHost />
     </Flex>
   );
 }

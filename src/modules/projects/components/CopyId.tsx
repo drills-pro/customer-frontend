@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 export function CopyId({ id }: { id: string }) {
   const { t } = useTranslation();
   return (
-    <Clipboard.Root value={id}>
+    // The root sits in a flex row (DataList value, table cell); without minW 0 it never shrinks below the full ID, so truncate never kicks in.
+    <Clipboard.Root value={id} minW="0">
       <HStack gap="1" minW="0">
         <Text textStyle="mono-sm" color="fg.muted" truncate>
           {id}

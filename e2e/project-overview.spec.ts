@@ -99,3 +99,13 @@ test('the info card carries the project ID', async ({ page }) => {
   await page.goto(BASE);
   await expect(page.getByTestId('project-info').getByRole('button')).toHaveCount(1);
 });
+
+test('the project ID stays inside the info card on a narrow two-column layout', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto(BASE);
+  const card = page.getByTestId('project-info');
+  const copy = card.getByRole('button');
+  await expect(copy).toBeVisible();
+  const [cardBox, copyBox] = await Promise.all([card.boundingBox(), copy.boundingBox()]);
+  expect(copyBox!.x + copyBox!.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width);
+});

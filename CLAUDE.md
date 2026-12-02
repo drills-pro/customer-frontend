@@ -37,7 +37,7 @@ For anything the specs do not cover, verify UI in a browser. Check size, spacing
 
 Feature modules under `src/modules/`, shared plumbing under `src/shared/`. Import across folders with the `@/` alias (`@/shared/ui/Splash`); `../` imports
 are banned (`pnpm lint:project`), `./x` stays for the same folder. Dependencies point one way: `shared` imports no module; `auth` imports shared only;
-`workspaces` imports auth and shared; `members` may import workspaces, auth and shared; `projects` may also import members (the team card reads the member list); `datasets` may also import projects (its routes hang under the project route); `models` and `deployments` may each import projects, workspaces, auth and shared; `training` may import models, deployments, datasets, projects, workspaces, auth and shared (not members), and nothing but the router imports it; `trash` may import projects, datasets, workspaces, auth and shared, and nothing but the router imports it. `src/router.tsx`, `src/root-route.tsx` and `src/main.tsx` may import
+`workspaces` imports auth and shared; `members` may import workspaces, auth and shared; `projects` may also import members (the team card reads the member list); `datasets` may also import projects (its routes hang under the project route); `models` and `deployments` may each import projects, workspaces, auth and shared; `training` may import models, deployments, datasets, projects, workspaces, auth and shared (not members), and nothing but the router imports it; `trash` may import projects, datasets, workspaces, auth and shared, and nothing but the router imports it; `onboarding` may import projects, workspaces, auth and shared, and nothing but the router imports it. `src/router.tsx`, `src/root-route.tsx` and `src/main.tsx` may import
 any module. Another module is imported only through its `index.ts` (`@/modules/workspaces`), never by deep path; inside its own module a file may use deep
 `@/modules/<name>/...` paths.
 
@@ -52,6 +52,12 @@ any module. Another module is imported only through its `index.ts` (`@/modules/w
   (`/w/$slug/projects/$projectId/datasets` and its dataset, new-import, import and version pages), `pages/`, `components/`. The file goes to storage
   through `src/shared/api/upload.ts`, not the API.
 - `src/modules/trash/`: `routes.tsx` (`/w/$slug/trash`), `pages/TrashPage.tsx` (deleted projects and datasets with their restore date, and Restore; reads are `useTrashedProjects` and `useTrashedDatasets`). Deleting a project or dataset moves it here (`DELETE`, then `:restore`); archiving a project only hides it.
+- `src/modules/onboarding/`: the workspace home (`/w/$slug`, `routes.tsx`, `pages/WorkspaceHomePage.tsx`): the workspace `OverviewPage` with the Getting started checklist
+  (`components/GettingStartedCard.tsx`) under its heading. `progress.ts` ticks the steps (workspace, project, data, train, deploy) from what exists, following one project
+  (`focusProject`) through `useProjectPipeline`; the current step's button is the project's `nextAction` (`projects/pipeline.ts`), the same one the pipeline card's Next step shows.
+  Hidden per workspace in this browser (`src/shared/guide.ts`, `drills-guide-hidden`); the user menu's Getting started item shows it again.
+  The current step's Show me (`tour.ts`) starts a two-stop tour: it opens the page, rings where the section is, then the control that does the step;
+  pressing the ringed control moves on (the last one ends the tour).
 - `src/modules/training/`: `constants.ts` (wizard steps, hyperparameters, seed bounds, problem codes), `status.ts` (run status to UI table),
   `api.ts` (presets, create with an `Idempotency-Key` per attempt, `useRuns` and `useRun` poll while a run moves, `useRunOnce` for a clone, cancel; the runs list read is `shared/api/overview.ts`),
   `run-form.ts` (validation against the preset's bounds, the create body, and a clone's values from a run's `config`), `report.ts` (reads the run's untrusted `report`:
@@ -74,7 +80,9 @@ any module. Another module is imported only through its `index.ts` (`@/modules/w
   `errors.ts` (status to locale key, and `problemErrorKey` for a module's problem codes), `poll.ts` (`usePolledQuery`, the backoff for pages that follow a server job),
   `paged.ts` (`usePagedList` for infinite lists), `idempotency.ts` (`useIdempotencyKey`, one key per attempt), `overview.ts` (the training-runs and dataset-count reads that
   the projects overview and the training pages share), `keys.ts` (query keys several modules read). `src/shared/auth/manager.ts`: the OIDC `UserManager` (no React), so route guards and the API client can read the token.
-  `src/shared/ui/`: `StateScreen` (one Bit plus text), `Splash`, `NotFound`, `ErrorScreen`, `wizard.tsx` (the step header, sliding body, summary aside and review rows of a create flow).
+  `src/shared/ui/`: `StateScreen` (one Bit plus text), `Splash`, `NotFound`, `ErrorScreen`, `wizard.tsx` (the step header, sliding body, summary aside and review rows of a create flow),
+  `Tour.tsx` (`TourHost`, the Ark UI tour painted by the theme's `tour` slot recipe, mounted once in `AppShell` so a tour survives page changes).
+  `src/shared/tour.ts`: `startTour` and the `TourTarget` names; a control a tour points at spreads `tourTarget(TourTarget.X)` (`data-tour`).
 - `src/config.ts`: the only place that reads env.
 - `src/i18n.ts`, `src/locales/{en,th}.json`, `src/components/language-switcher.tsx`: react-i18next. `en` is bundled; other languages load lazily.
 - `src/theme/`, `src/tenant/`, `src/brand/`, `src/components/`, `src/provider.tsx`: the design system. `DrillsProvider` wraps the app.

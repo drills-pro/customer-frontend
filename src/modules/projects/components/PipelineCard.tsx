@@ -1,13 +1,12 @@
 import { Fragment } from 'react';
-import { Badge, Box, Card, Center, Flex, Grid, HStack, Link as ChakraLink, Skeleton, Text } from '@chakra-ui/react';
+import { Badge, Box, Button, Card, Center, Flex, Grid, HStack, Link as ChakraLink, Skeleton, Text } from '@chakra-ui/react';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, Checkbox, CheckboxOn, Hourglass, Minus } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
-import { useDeployments } from '@/modules/projects/api';
 import { PIPELINE_STAGES, StageState, type StageId } from '@/modules/projects/constants';
-import { dataStage, deployStage, trainStage, type Stage } from '@/modules/projects/pipeline';
+import { NEXT_ACTION_LINKS, nextAction, type Stage } from '@/modules/projects/pipeline';
+import { settledStages, useProjectPipeline } from '@/modules/projects/usePipeline';
 import { useWorkspace } from '@/modules/workspaces';
-import { useDatasetCount, useTrainingRuns } from '@/shared/api/overview';
 import type { PixelIcon } from '@/shared/ui/icons';
 
 /** Status always shows a glyph and a word. */
@@ -25,18 +24,12 @@ const STAGE_LINKS = {
   deploy: '/w/$slug/projects/$projectId/deployments',
 } as const satisfies Partial<Record<StageId, string>>;
 
-/** Data, train, deploy: how far the project has come, from what each part of the API reports. A part that fails to load reads as unavailable. */
+/** Data, train, deploy: how far the project has come, and below it the one thing to do next. */
 export function PipelineCard({ projectId }: { projectId: string }) {
   const { t } = useTranslation();
-  const { id: workspaceId, slug } = useWorkspace();
-  const datasets = useDatasetCount(projectId);
-  const runs = useTrainingRuns(workspaceId, projectId);
-  const deployments = useDeployments(workspaceId, projectId);
-  const stages: Record<StageId, { stage: Stage; loading: boolean }> = {
-    data: { stage: dataStage(datasets.data, datasets.isError), loading: datasets.isPending },
-    train: { stage: trainStage(runs.data, runs.isError), loading: runs.isPending },
-    deploy: { stage: deployStage(deployments.data, deployments.isError), loading: deployments.isPending },
-  };
+  const { slug } = useWorkspace();
+  const stages = useProjectPipeline(projectId);
+  const settled = settledStages(stages);
 
   return (
     <Card.Root variant="outline">
@@ -94,11 +87,43 @@ export function PipelineCard({ projectId }: { projectId: string }) {
           })}
         </Grid>
       </Card.Body>
+      {settled && <NextStep projectId={projectId} stages={settled} />}
     </Card.Root>
   );
 }
 
-function StageBadge({ state }: { state: StageState }) {
+/** One line on what comes next and the button that goes there. */
+function NextStep({ projectId, stages }: { projectId: string; stages: Record<StageId, Stage> }) {
+  const { t } = useTranslation();
+  const { slug } = useWorkspace();
+  const action = nextAction(stages);
+  return (
+    <Card.Footer
+      flexDirection={{ base: 'column', sm: 'row' }}
+      alignItems={{ base: 'stretch', sm: 'center' }}
+      justifyContent="space-between"
+      gap="3"
+      data-testid="pipeline-next-step"
+      data-action={action}
+    >
+      <Box minW="0">
+        <Text fontWeight="semibold">{t(`projects.overview.pipeline.next.${action}.title`)}</Text>
+        <Text textStyle="body-sm" color="fg.muted">
+          {t(`projects.overview.pipeline.next.${action}.body`)}
+        </Text>
+      </Box>
+      <Button asChild variant="solid" flexShrink={0} data-testid="pipeline-next">
+        <Link to={NEXT_ACTION_LINKS[action]} params={{ slug, projectId }}>
+          {t(`projects.overview.pipeline.next.${action}.action`)}
+          <ArrowRight />
+        </Link>
+      </Button>
+    </Card.Footer>
+  );
+}
+
+/** A stage's state as a glyph and a word. */
+export function StageBadge({ state }: { state: StageState }) {
   const { t } = useTranslation();
   const look = STATE_LOOK[state];
   return (

@@ -120,7 +120,8 @@
       "system": "System",
       "dark": "Dark",
       "light": "Light"
-    }
+    },
+    "guide": "Getting started"
   },
   "notFound": {
     "label": "Page not found",
@@ -249,7 +250,7 @@
     },
     "empty": {
       "title": "No projects yet",
-      "body": "Create the first project in this workspace to start training models."
+      "body": "A project holds one problem to solve: the data, the models you train on it and the endpoints you deploy. Create one to start."
     },
     "column": {
       "name": "Name",
@@ -416,6 +417,38 @@
           "active": "In progress",
           "todo": "Not started",
           "unavailable": "Unavailable"
+        },
+        "next": {
+          "addData": {
+            "title": "Next: add data",
+            "body": "A model learns from examples. Add a dataset with the columns or images it should learn from.",
+            "action": "Add data"
+          },
+          "startTraining": {
+            "title": "Next: train a model",
+            "body": "Pick a dataset version and a model. Recommended settings are ready, so you can start in a few clicks.",
+            "action": "Start training"
+          },
+          "watchTraining": {
+            "title": "Training is running",
+            "body": "This can take a few minutes. You can leave this page; the run keeps going.",
+            "action": "View runs"
+          },
+          "deployRun": {
+            "title": "Next: deploy your model",
+            "body": "Open a finished run and deploy it to get an endpoint your apps can call.",
+            "action": "Choose a run"
+          },
+          "watchDeploy": {
+            "title": "Your model is deploying",
+            "body": "The endpoint is starting up. It is ready to call when it shows as live.",
+            "action": "View deployments"
+          },
+          "tryModel": {
+            "title": "Your model is live",
+            "body": "Send it a request from the Test tab, or copy a snippet to call it from your app.",
+            "action": "Try your model"
+          }
         }
       },
       "info": {
@@ -980,7 +1013,8 @@
       "loadFailed": "Could not load the training runs",
       "empty": {
         "title": "No training runs yet",
-        "body": "Start a run to teach a model from one of your dataset versions."
+        "body": "A run teaches a model from one of your dataset versions and scores it, so you can see how well it predicts before you deploy it.",
+        "action": "Start training"
       },
       "more": "Showing the latest {{count}} runs.",
       "col": {
@@ -1287,5 +1321,91 @@
     "error": {
       "unknownProject": "A project you picked is no longer available. Pick the projects again."
     }
+  },
+  "onboarding": {
+    "title": "Get started with drills.pro",
+    "subtitle": "Turn your data into a prediction API without writing code: add data, train a model, deploy it.",
+    "hide": "Hide getting started",
+    "progress": "{{done}} of {{total}} done",
+    "stepNumber": "Step {{number}}:",
+    "step": {
+      "workspace": {
+        "title": "Create a workspace",
+        "body": "Your team's home for projects, members and API keys."
+      },
+      "project": {
+        "title": "Create a project",
+        "body": "A project holds one problem to solve: its data, its training runs and its deployments.",
+        "action": "Create project"
+      },
+      "data": {
+        "title": "Add data",
+        "body": "Upload a file or bring a public dataset. This is what the model learns from."
+      },
+      "train": {
+        "title": "Train a model",
+        "body": "Pick a dataset version and start a run. You get scores to judge the model when it finishes."
+      },
+      "deploy": {
+        "title": "Deploy and try it",
+        "body": "Turn a finished run into a live endpoint and send it your first request."
+      }
+    },
+    "done": {
+      "label": "All steps done",
+      "title": "You're set up",
+      "body": "Your model is live. Keep improving it with more data and new runs, or invite your team.",
+      "hide": "Hide this guide"
+    },
+    "tour": {
+      "show": "Show me",
+      "project": {
+        "where": {
+          "title": "Projects live here",
+          "body": "Every project in this workspace is one click away in the sidebar. Click Projects or press Next."
+        },
+        "what": {
+          "title": "Start a project",
+          "body": "Click Create project and give it a name and a problem type."
+        }
+      },
+      "data": {
+        "where": {
+          "title": "Your project's data",
+          "body": "Each project keeps its data and its versions under this tab. Click Datasets or press Next."
+        },
+        "what": {
+          "title": "Add your data",
+          "body": "Click New import, then upload a file or bring a public dataset."
+        }
+      },
+      "train": {
+        "where": {
+          "title": "Training runs",
+          "body": "Every run of this project is listed under Training. Click it or press Next."
+        },
+        "what": {
+          "title": "Start a run",
+          "body": "Click New training, pick a dataset version and start. Recommended settings are a good first try."
+        }
+      },
+      "deploy": {
+        "where": {
+          "title": "Find a finished run",
+          "body": "Models are deployed from their training run. Click Training or press Next."
+        },
+        "what": {
+          "title": "Open a run to deploy it",
+          "body": "Open a run that succeeded, then press Deploy on its page to get a live endpoint."
+        }
+      }
+    }
+  },
+  "tour": {
+    "progress": "{{current}} of {{total}}",
+    "next": "Next",
+    "back": "Back",
+    "done": "Got it",
+    "close": "Close tour"
   }
 }

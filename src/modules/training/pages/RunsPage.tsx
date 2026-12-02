@@ -1,6 +1,6 @@
 import { Alert, Box, Button, EmptyState, Heading, Link as ChakraLink, Skeleton, Stack, Table, Text } from '@chakra-ui/react';
 import { Link, useParams } from '@tanstack/react-router';
-import { Cpu } from 'pixelarticons/react';
+import { ArrowRight, Cpu } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
 import { ACTIVE_TRAINING, TRAINING_RUN_LIMIT, type TrainingRunSummary } from '@/modules/projects';
 import { useWorkspace } from '@/modules/workspaces';
@@ -10,6 +10,7 @@ import { RunStatusBadge } from '@/modules/training/components/RunStatusBadge';
 import { trainingErrorKey } from '@/modules/training/errors';
 import { useDuration } from '@/modules/training/format';
 import { numericEntries } from '@/modules/training/report';
+import { tourTarget, TourTarget } from '@/shared/tour';
 
 const FROM = '/app/w/$slug/projects/$projectId/training/';
 const EMPTY = '-';
@@ -63,6 +64,12 @@ export function RunsPage() {
             </EmptyState.Indicator>
             <EmptyState.Title>{t('training.list.empty.title')}</EmptyState.Title>
             <EmptyState.Description>{t('training.list.empty.body')}</EmptyState.Description>
+            <Button asChild variant="solid" data-testid="training-list-empty-new">
+              <Link to="/w/$slug/projects/$projectId/training/new" params={{ slug, projectId }}>
+                {t('training.list.empty.action')}
+                <ArrowRight />
+              </Link>
+            </Button>
           </EmptyState.Content>
         </EmptyState.Root>
       ) : (
@@ -87,7 +94,7 @@ function RunsTable({ runs, slug, projectId }: { runs: TrainingRunSummary[]; slug
   const number = new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: FRACTION_DIGITS });
 
   return (
-    <Table.ScrollArea borderWidth="1px" borderColor="border" borderRadius="l3" bg="surface-raised">
+    <Table.ScrollArea borderWidth="1px" borderColor="border" borderRadius="l3" bg="surface-raised" {...tourTarget(TourTarget.TrainingRuns)}>
       <Table.Root variant="data">
         <Table.Header>
           <Table.Row>

@@ -10,6 +10,7 @@ import { PROJECT_TABS, ProjectTab } from '@/modules/projects/constants';
 import { useWorkspace } from '@/modules/workspaces';
 import { ApiError } from '@/shared/api/client';
 import { errorKey } from '@/shared/api/errors';
+import { tourTarget, TourTarget } from '@/shared/tour';
 import { NotFound } from '@/shared/ui/NotFound';
 
 const TAB_PATHS = {
@@ -19,6 +20,11 @@ const TAB_PATHS = {
   [ProjectTab.Deployments]: '/w/$slug/projects/$projectId/deployments',
 } as const;
 const NEW_TRAINING_PATH = '/w/$slug/projects/$projectId/training/new';
+/** The tabs a tour can point at. */
+const TAB_TOUR_TARGETS: Partial<Record<ProjectTab, TourTarget>> = {
+  [ProjectTab.Datasets]: TourTarget.ProjectTabDatasets,
+  [ProjectTab.Training]: TourTarget.ProjectTabTraining,
+};
 /** The section tabs that own a subtree: any page under one keeps it selected. Anything else is the overview. */
 const SECTION_TABS = [ProjectTab.Datasets, ProjectTab.Training, ProjectTab.Deployments] as const;
 
@@ -80,7 +86,12 @@ export function ProjectLayout() {
           <HStack gap="2" flexShrink={0}>
             {training && (
               <Button asChild variant="solid" size="sm">
-                <Link to={NEW_TRAINING_PATH} params={{ slug, projectId }} data-testid="project-new-training">
+                <Link
+                  to={NEW_TRAINING_PATH}
+                  params={{ slug, projectId }}
+                  data-testid="project-new-training"
+                  {...tourTarget(TourTarget.TrainingCreate)}
+                >
                   <Plus />
                   {t('projects.detail.newTraining')}
                 </Link>
@@ -98,7 +109,7 @@ export function ProjectLayout() {
         <Tabs.List aria-label={t('projects.detail.sections')}>
           <Tabs.Indicator />
           {PROJECT_TABS.map((id) => (
-            <Tabs.Trigger key={id} value={id} asChild data-testid={`project-tab-${id}`}>
+            <Tabs.Trigger key={id} value={id} asChild data-testid={`project-tab-${id}`} {...tourTarget(TAB_TOUR_TARGETS[id])}>
               <Link to={TAB_PATHS[id]} params={{ slug, projectId }}>
                 {t(`projects.detail.tab.${id}`)}
               </Link>

@@ -12,6 +12,7 @@ import { ProjectsTable } from '@/modules/projects/components/ProjectsTable';
 import { DEFAULT_FILTERS, visibleProjects, type ProjectFiltersState } from '@/modules/projects/filters';
 import { useWorkspace } from '@/modules/workspaces';
 import { errorKey } from '@/shared/api/errors';
+import { tourTarget, TourTarget } from '@/shared/tour';
 
 /** The projects in the current workspace, as cards or a table. */
 export function ProjectsPage() {
@@ -28,7 +29,7 @@ export function ProjectsPage() {
             {t('projects.subtitle')}
           </Text>
         </Box>
-        <Button asChild variant="solid">
+        <Button asChild variant="solid" {...tourTarget(TourTarget.ProjectsCreate)}>
           <Link to="/w/$slug/projects/new" params={{ slug: workspace.slug }}>
             <Plus />
             {t('projects.create')}

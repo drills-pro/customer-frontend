@@ -1,5 +1,5 @@
 import type { DeploymentListItem, TrainingRunSummary } from '@/modules/projects/api';
-import { ACTIVE_TRAINING, DeploymentStatus, StageState, TrainingStatus } from '@/modules/projects/constants';
+import { ACTIVE_TRAINING, DeploymentStatus, StageState, TrainingStatus, type StageId } from '@/modules/projects/constants';
 
 /** What a stage card shows: `count` is null while loading or when the stage cannot be read. */
 export interface Stage {
@@ -43,4 +43,35 @@ export function deployStage(deployments: DeploymentListItem[] | undefined, faile
   if (!deployments) return unknownStage(failed);
   const live = deployments.filter((d) => d.status === DeploymentStatus.Active).length;
   return { state: pick(live > 0, false), count: live, more: false, inProgress: 0 };
+}
+
+/** What the project should do next, from its stages; each is also its `projects.overview.pipeline.next.*` key. */
+export const NextAction = {
+  AddData: 'addData',
+  StartTraining: 'startTraining',
+  WatchTraining: 'watchTraining',
+  DeployRun: 'deployRun',
+  WatchDeploy: 'watchDeploy',
+  TryModel: 'tryModel',
+} as const;
+export type NextAction = (typeof NextAction)[keyof typeof NextAction];
+
+/** Where each next action leads. Deploying starts from a succeeded run's page, so DeployRun opens the runs. */
+export const NEXT_ACTION_LINKS = {
+  [NextAction.AddData]: '/w/$slug/projects/$projectId/datasets',
+  [NextAction.StartTraining]: '/w/$slug/projects/$projectId/training/new',
+  [NextAction.WatchTraining]: '/w/$slug/projects/$projectId/training',
+  [NextAction.DeployRun]: '/w/$slug/projects/$projectId/training',
+  [NextAction.WatchDeploy]: '/w/$slug/projects/$projectId/deployments',
+  [NextAction.TryModel]: '/w/$slug/projects/$projectId/deployments',
+} as const satisfies Record<NextAction, string>;
+
+/** The first stage that is not done decides the next action; all done leads to trying the model. */
+export function nextAction(stages: Record<StageId, Stage>): NextAction {
+  if (stages.data.state !== StageState.Done) return NextAction.AddData;
+  if (stages.train.state === StageState.Active) return NextAction.WatchTraining;
+  if (stages.train.state !== StageState.Done) return NextAction.StartTraining;
+  if (stages.deploy.state === StageState.Active) return NextAction.WatchDeploy;
+  if (stages.deploy.state !== StageState.Done) return NextAction.DeployRun;
+  return NextAction.TryModel;
 }

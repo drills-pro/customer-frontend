@@ -23,6 +23,7 @@
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
   },
   "dependencies": {
+    "@ark-ui/react": "5.39.0",
     "@chakra-ui/charts": "3.37.0",
     "@chakra-ui/react": "3.37.0",
     "@emotion/react": "11.14.0",

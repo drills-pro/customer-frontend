@@ -11,7 +11,6 @@ import { AppShell } from '@/modules/workspaces/components/AppShell';
 import { useWorkspace, WorkspaceProvider } from '@/modules/workspaces/context';
 import { ApiKeysPage } from '@/modules/workspaces/pages/ApiKeysPage';
 import { NewWorkspacePage } from '@/modules/workspaces/pages/NewWorkspacePage';
-import { OverviewPage } from '@/modules/workspaces/pages/OverviewPage';
 import { RestorePage } from '@/modules/workspaces/pages/RestorePage';
 import { SettingsPage } from '@/modules/workspaces/pages/SettingsPage';
 
@@ -101,12 +100,6 @@ export const workspaceRoute = createRoute({
   component: WorkspaceLayout,
 });
 
-export const overviewRoute = createRoute({
-  getParentRoute: () => workspaceRoute,
-  path: '/',
-  staticData: { crumb: textCrumb('nav.overview') },
-  component: OverviewPage,
-});
 export const apiKeysRoute = createRoute({
   getParentRoute: () => workspaceRoute,
   path: 'api-keys',

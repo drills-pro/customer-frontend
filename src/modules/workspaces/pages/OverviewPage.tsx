@@ -1,10 +1,12 @@
+import type { ReactNode } from 'react';
 import { Badge, Button, Card, DataList, Heading, HStack, Stack } from '@chakra-ui/react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { useWorkspaceDetail } from '@/modules/workspaces/api';
 import { useCan, useWorkspace } from '@/modules/workspaces/context';
 
-export function OverviewPage() {
+/** The workspace's name and details. `children` sits under the heading (the Getting started guide). */
+export function OverviewPage({ children }: { children?: ReactNode }) {
   const { t, i18n } = useTranslation();
   const { id, slug } = useWorkspace();
   const w = useWorkspaceDetail(id);
@@ -14,6 +16,7 @@ export function OverviewPage() {
       <Heading as="h1" textStyle="h1">
         {w.name}
       </Heading>
+      {children}
       <Card.Root>
         <Card.Body>
           <DataList.Root orientation="horizontal" divideY="1px">

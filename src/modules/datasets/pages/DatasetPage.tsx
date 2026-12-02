@@ -11,6 +11,7 @@ import { taskLabel } from '@/modules/datasets/format';
 import { DATASET_TABS } from '@/modules/datasets/tabs';
 import { useProjectDetail } from '@/modules/projects';
 import { useWorkspace } from '@/modules/workspaces';
+import { tourTarget, TourTarget } from '@/shared/tour';
 
 const FROM = '/app/w/$slug/projects/$projectId/datasets/';
 
@@ -33,7 +34,7 @@ export function DatasetPage() {
   const importsDisabled = denied || !importable;
   // The header holds the screen's primary action; the empty state repeats it as a secondary one.
   const newImport = (testId: string, variant: 'solid' | 'outline') => (
-    <Button asChild variant={variant}>
+    <Button asChild variant={variant} {...tourTarget(TourTarget.DatasetsImport)}>
       <Link to="/w/$slug/projects/$projectId/datasets/imports/new" params={{ slug, projectId }} data-testid={testId}>
         <Upload />
         {t('datasets.import.new')}

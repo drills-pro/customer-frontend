@@ -8,8 +8,9 @@ import { deploymentsRoutes } from '@/modules/deployments';
 import { membersRoute, inviteRoute } from '@/modules/members';
 import { projectsRoute } from '@/modules/projects';
 import { trainingRoutes } from '@/modules/training';
+import { overviewRoute } from '@/modules/onboarding';
 import { trashRoute } from '@/modules/trash';
-import { apiKeysRoute, appRoute, homeRoute, newRoute, overviewRoute, settingsRoute, workspaceRoute } from '@/modules/workspaces';
+import { apiKeysRoute, appRoute, homeRoute, newRoute, settingsRoute, workspaceRoute } from '@/modules/workspaces';
 import { rootRoute } from '@/root-route';
 import { showcaseHomeRoute, showcasePageRoute, showcaseRoute } from '@/showcase/routes';
 

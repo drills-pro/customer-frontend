@@ -703,6 +703,23 @@
         "required": "This is required.",
         "invalid": "This value is not valid.",
         "fileRequired": "Choose a file to import."
+      },
+      "sample": {
+        "title": "Expected layout",
+        "link": "Download a sample dataset",
+        "moreFiles_one": "{{count}} more file",
+        "moreFiles_other": "{{count}} more files",
+        "target": "target",
+        "note": {
+          "label": "folder name = label",
+          "coco": "COCO: boxes and class names"
+        },
+        "format": {
+          "image-classification": "Put the images in one folder per class; the folder name is the label.",
+          "object-detection": "Put the images in a folder and add one annotations.json file in COCO format with a box for each object.",
+          "tabular-classification": "A CSV file with a header row. For the sample, type {{target}} as the target column.",
+          "tabular-regression": "A CSV file with a header row. For the sample, type {{target}} as the target column."
+        }
       }
     },
     "report": {

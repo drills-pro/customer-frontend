@@ -12,3 +12,4 @@ test-results
 playwright-report
 src/shared/api/schema.d.ts
 src/theme/tokens.generated.ts
+src/modules/datasets/sample-listings.json

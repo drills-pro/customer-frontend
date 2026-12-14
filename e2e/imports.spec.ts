@@ -210,3 +210,51 @@ test('the first import makes the project dataset, and it is the only one', async
   expect(api.datasets).toHaveLength(1);
   expect(api.imports[0].dataset_id).toBe(api.datasets[0].id);
 });
+
+const SAMPLES = [
+  { task: 'image-classification', file: '/samples/three_butterflies_for_training.zip' },
+  { task: 'tabular-classification', file: '/samples/tabular-classification.csv' },
+  { task: 'object-detection', file: '/samples/three_shapes_for_training.zip' },
+];
+for (const { task, file } of SAMPLES) {
+  test(`the upload form links the ${task} sample, served as a file`, async ({ page, api }) => {
+    api.project.task_type = task;
+    await page.goto(`${BASE}/imports/new`);
+    const link = page.getByTestId('import-sample');
+    await expect(link).toHaveAttribute('href', file);
+    await expect(link).toHaveAttribute('download', '');
+    const res = await page.request.get(file);
+    expect(res.ok()).toBe(true);
+    expect(res.headers()['content-type']).not.toContain('text/html');
+
+    await page.getByTestId('import-source-huggingface').click();
+    await expect(link).toHaveCount(0);
+  });
+}
+
+test('the upload form shows a zip sample as a tree, and a closed folder opens', async ({ page, api }) => {
+  api.project.task_type = 'image-classification';
+  await page.goto(`${BASE}/imports/new`);
+  const tree = page.getByTestId('import-sample-tree');
+  await expect(tree).toBeVisible();
+  await expect(tree.locator('[data-kind="folder"]')).toHaveCount(3);
+  const closed = tree.locator('[data-kind="folder"][aria-expanded="false"]').first();
+  const images = tree.locator('[data-kind="image"]');
+  // The first class folder is open and lists its first files, the others are closed.
+  await expect(images).toHaveCount(2);
+  await closed.click();
+  await expect(images).toHaveCount(4);
+  await expect(page.getByTestId('import-sample-table')).toHaveCount(0);
+});
+
+for (const [task, target] of [
+  ['tabular-classification', 'fruit'],
+  ['tabular-regression', 'price'],
+] as const) {
+  test(`the upload form shows the ${task} sample as a table with its target column`, async ({ page, api }) => {
+    api.project.task_type = task;
+    await page.goto(`${BASE}/imports/new`);
+    await expect(page.getByTestId('import-sample-table').locator('[data-target]')).toHaveAttribute('data-target', target);
+    await expect(page.getByTestId('import-sample-tree')).toHaveCount(0);
+  });
+}

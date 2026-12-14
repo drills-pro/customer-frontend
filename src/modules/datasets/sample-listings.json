@@ -1,0 +1,122 @@
+{
+  "tabular-classification.csv": {
+    "kind": "csv",
+    "columns": [
+      "weight_g",
+      "diameter_cm",
+      "sweetness_brix",
+      "fruit"
+    ],
+    "rows": [
+      [
+        "71",
+        "6.3",
+        "0.8",
+        "lemon"
+      ],
+      [
+        "194",
+        "8.7",
+        "10.6",
+        "orange"
+      ],
+      [
+        "144",
+        "6.8",
+        "11.2",
+        "apple"
+      ]
+    ]
+  },
+  "tabular-regression.csv": {
+    "kind": "csv",
+    "columns": [
+      "area_sqm",
+      "bedrooms",
+      "age_years",
+      "distance_km",
+      "price"
+    ],
+    "rows": [
+      [
+        "107",
+        "2",
+        "30",
+        "18.0",
+        "4365000"
+      ],
+      [
+        "153",
+        "4",
+        "7",
+        "1.1",
+        "6773000"
+      ],
+      [
+        "88",
+        "2",
+        "3",
+        "0.8",
+        "4870000"
+      ]
+    ]
+  },
+  "three_butterflies_for_training.zip": {
+    "kind": "zip",
+    "root": {
+      "name": "three_butterflies_for_training.zip",
+      "files": [],
+      "fileCount": 0,
+      "folders": [
+        {
+          "name": "LARGE_MARBLE",
+          "files": [
+            "Image_1019.jpg",
+            "Image_1057.jpg"
+          ],
+          "fileCount": 60,
+          "folders": []
+        },
+        {
+          "name": "ORANGE_TIP",
+          "files": [
+            "Image_1192.jpg",
+            "Image_1219.jpg"
+          ],
+          "fileCount": 80,
+          "folders": []
+        },
+        {
+          "name": "SOUTHERN_DOGFACE",
+          "files": [
+            "Image_1.jpg",
+            "Image_1073.jpg"
+          ],
+          "fileCount": 70,
+          "folders": []
+        }
+      ]
+    }
+  },
+  "three_shapes_for_training.zip": {
+    "kind": "zip",
+    "root": {
+      "name": "three_shapes_for_training.zip",
+      "files": [
+        "annotations.json"
+      ],
+      "fileCount": 1,
+      "folders": [
+        {
+          "name": "images",
+          "files": [
+            "shapes_001.png",
+            "shapes_002.png"
+          ],
+          "fileCount": 60,
+          "folders": []
+        }
+      ]
+    }
+  }
+}

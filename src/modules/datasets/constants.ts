@@ -46,10 +46,22 @@ export type ProblemCode = (typeof ProblemCode)[keyof typeof ProblemCode];
 
 type TaskType = Schemas['TaskType'];
 /** What the platform can import today (SUPPORTED_TASK_TYPES in core-api); any other project task type cannot import. */
-export const TABULAR_TASKS: readonly TaskType[] = ['tabular-classification', 'tabular-regression'];
-export const IMPORT_TASKS: readonly TaskType[] = ['image-classification', 'object-detection', ...TABULAR_TASKS];
-export const isTabular = (task: TaskType) => TABULAR_TASKS.includes(task);
-export const canImport = (task: TaskType | null): task is TaskType => task !== null && IMPORT_TASKS.includes(task);
+export type ImportTask = Extract<TaskType, 'image-classification' | 'object-detection' | 'tabular-classification' | 'tabular-regression'>;
+export const TABULAR_TASKS: readonly ImportTask[] = ['tabular-classification', 'tabular-regression'];
+export const IMPORT_TASKS: readonly ImportTask[] = ['image-classification', 'object-detection', ...TABULAR_TASKS];
+const listed = (list: readonly TaskType[], task: TaskType) => list.includes(task);
+export const isTabular = (task: TaskType) => listed(TABULAR_TASKS, task);
+export const canImport = (task: TaskType | null): task is TaskType => task !== null && listed(IMPORT_TASKS, task);
+
+/** A sample dataset per importable task, served from public/samples and built by scripts/samples/build-samples.py. `target` is the
+ * sample's target column, which a tabular import asks for. */
+export const SAMPLE_DATASETS: Record<ImportTask, { href: string; target?: string }> = {
+  'image-classification': { href: '/samples/three_butterflies_for_training.zip' },
+  'object-detection': { href: '/samples/three_shapes_for_training.zip' },
+  'tabular-classification': { href: '/samples/tabular-classification.csv', target: 'fruit' },
+  'tabular-regression': { href: '/samples/tabular-regression.csv', target: 'price' },
+};
+export const sampleFor = (task: TaskType) => (listed(IMPORT_TASKS, task) ? SAMPLE_DATASETS[task as ImportTask] : null);
 
 export const PREVIEW_LIMITS = [10, 20, 50, 100] as const;
 export const DEFAULT_PREVIEW_LIMIT = 20;

@@ -7,6 +7,7 @@ import { RadioButton, RadioButtonGroup } from '@/components/radio-button-group';
 import { SimpleSelect } from '@/components/simple-select';
 import { useSubmitImport, type DatasetVersion, type SubmitStage } from '@/modules/datasets/api';
 import { canImport, HF_DEFAULT_REVISION, IMPORT_SOURCES, ImportSource, isTabular, SPLITS, type Split } from '@/modules/datasets/constants';
+import { SampleLayout } from '@/modules/datasets/components/SampleLayout';
 import { datasetErrorKey, UploadFailed, UploadLinkLost } from '@/modules/datasets/errors';
 import { EMPTY_FORM, formErrors, toImportBody, type ImportFormValues } from '@/modules/datasets/import-form';
 import type { Schemas } from '@/shared/api/client';
@@ -151,6 +152,7 @@ export function ImportForm({
               <FileUpload.List showSize clearable />
             </FileUpload.Root>
             {show('file') && <Field.ErrorText>{t('datasets.newImport.error.fileRequired')}</Field.ErrorText>}
+            <SampleLayout task={task} />
           </Field.Root>
           {isTabular(task) && (
             <Field.Root required invalid={Boolean(show('target'))}>

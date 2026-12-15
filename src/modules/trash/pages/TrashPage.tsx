@@ -3,8 +3,39 @@ import { Trash } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
 import { toaster } from '@/components/toaster';
 import { useRestoreProject, useTrashedProjects } from '@/modules/projects';
-import { useWorkspace } from '@/modules/workspaces';
+import { useCan, useWorkspace } from '@/modules/workspaces';
 import { errorKey } from '@/shared/api/errors';
+
+function TrashRow({
+  id,
+  name,
+  until,
+  restoreLabel,
+  restoring,
+  onRestore,
+}: {
+  id: string;
+  name: string;
+  until: string;
+  restoreLabel: string;
+  restoring: boolean;
+  onRestore: () => Promise<unknown>;
+}) {
+  const canRestore = useCan('project.delete', id);
+  return (
+    <Table.Row data-testid="trash-project-row">
+      <Table.Cell fontWeight="medium">{name}</Table.Cell>
+      <Table.Cell color="fg.muted">{until}</Table.Cell>
+      <Table.Cell textAlign="end">
+        {canRestore && (
+          <Button size="xs" loading={restoring} data-testid="trash-restore-project" onClick={() => void onRestore()}>
+            {restoreLabel}
+          </Button>
+        )}
+      </Table.Cell>
+    </Table.Row>
+  );
+}
 
 /** Deleted projects, each with the date it can be restored until. Archived projects are not here: archive only hides. */
 export function TrashPage() {
@@ -67,20 +98,15 @@ export function TrashPage() {
             <Table.Root variant="data">
               <Table.Body>
                 {projects.projects.map((p) => (
-                  <Table.Row key={p.id} data-testid="trash-project-row">
-                    <Table.Cell fontWeight="medium">{p.name}</Table.Cell>
-                    <Table.Cell color="fg.muted">{until(p.restorable_until)}</Table.Cell>
-                    <Table.Cell textAlign="end">
-                      <Button
-                        size="xs"
-                        loading={restoreProject.isPending && restoreProject.variables === p.id}
-                        data-testid="trash-restore-project"
-                        onClick={() => restoreProject.mutateAsync(p.id).then(() => done(p.name), fail)}
-                      >
-                        {t('trash.restore')}
-                      </Button>
-                    </Table.Cell>
-                  </Table.Row>
+                  <TrashRow
+                    key={p.id}
+                    id={p.id}
+                    name={p.name}
+                    until={until(p.restorable_until)}
+                    restoreLabel={t('trash.restore')}
+                    restoring={restoreProject.isPending && restoreProject.variables === p.id}
+                    onRestore={() => restoreProject.mutateAsync(p.id).then(() => done(p.name), fail)}
+                  />
                 ))}
               </Table.Body>
             </Table.Root>

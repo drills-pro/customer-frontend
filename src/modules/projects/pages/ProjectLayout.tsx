@@ -7,7 +7,7 @@ import { ProjectMark } from '@/modules/projects/components/ProjectMark';
 import { ProjectMenu } from '@/modules/projects/components/ProjectMenu';
 import { StatusBadge } from '@/modules/projects/components/StatusBadge';
 import { PROJECT_TABS, ProjectTab } from '@/modules/projects/constants';
-import { useWorkspace } from '@/modules/workspaces';
+import { useCan, useWorkspace } from '@/modules/workspaces';
 import { ApiError } from '@/shared/api/client';
 import { errorKey } from '@/shared/api/errors';
 import { tourTarget, TourTarget } from '@/shared/tour';
@@ -33,6 +33,7 @@ export function ProjectLayout() {
   const { t } = useTranslation();
   const { id: workspaceId, slug } = useWorkspace();
   const { projectId } = useParams({ from: '/app/w/$slug/projects/$projectId' });
+  const canCreateTraining = useCan('job.create', projectId);
   const matchRoute = useMatchRoute();
   const { data: project, error, isError, isPending, refetch } = useProject(workspaceId, projectId);
   const tab = SECTION_TABS.find((id) => matchRoute({ to: TAB_PATHS[id], fuzzy: true })) ?? ProjectTab.Overview;
@@ -84,7 +85,7 @@ export function ProjectLayout() {
             </Box>
           </Flex>
           <HStack gap="2" flexShrink={0}>
-            {training && (
+            {training && canCreateTraining && (
               <Button asChild variant="solid" size="sm">
                 <Link
                   to={NEW_TRAINING_PATH}

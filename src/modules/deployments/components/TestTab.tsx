@@ -9,6 +9,7 @@ import { CodeBlock } from '@/modules/deployments/components/CodeBlock';
 import { JSON_INDENT } from '@/modules/deployments/constants';
 import { deploymentErrorKey } from '@/modules/deployments/errors';
 import { statusUi } from '@/modules/deployments/status';
+import { useCan } from '@/modules/workspaces';
 
 const BODY_ROWS = 8;
 const pretty = (value: unknown) => JSON.stringify(value, null, JSON_INDENT);
@@ -34,6 +35,7 @@ function parseBody(text: string): { body: Record<string, unknown> } | { error: s
  * curl, and the latest calls anyone on the project made the same way. */
 export function TestTab({ deployment }: { deployment: Deployment }) {
   const { t } = useTranslation();
+  const canTest = useCan('deployment.try', deployment.project_id);
   const serving = statusUi(deployment.status).test;
   const schema = useDeploymentSchema(deployment.project_id, deployment.id, serving);
   const test = useTestDeployment(deployment.project_id, deployment.id);
@@ -53,11 +55,18 @@ export function TestTab({ deployment }: { deployment: Deployment }) {
         </Card.Header>
         <Card.Body>
           <Stack gap="4">
-            {!serving && (
-              <Alert.Root status="info" colorPalette="info" data-testid="deployment-test-unavailable">
+            {!canTest ? (
+              <Alert.Root status="info" colorPalette="info" data-testid="deployment-test-no-access">
                 <Alert.Indicator />
-                <Alert.Description>{t('deployments.test.notServing')}</Alert.Description>
+                <Alert.Description>{t('deployments.test.noAccess')}</Alert.Description>
               </Alert.Root>
+            ) : (
+              !serving && (
+                <Alert.Root status="info" colorPalette="info" data-testid="deployment-test-unavailable">
+                  <Alert.Indicator />
+                  <Alert.Description>{t('deployments.test.notServing')}</Alert.Description>
+                </Alert.Root>
+              )
             )}
             <Field.Root invalid={invalid}>
               <Field.Label>{t('deployments.test.body')}</Field.Label>
@@ -80,7 +89,7 @@ export function TestTab({ deployment }: { deployment: Deployment }) {
               {/* Outline: the project header holds the screen's one solid button. */}
               <Button
                 size="sm"
-                disabled={!serving || invalid || !schema.data}
+                disabled={!canTest || !serving || invalid || !schema.data}
                 loading={test.isPending}
                 onClick={() => !invalid && schema.data && test.mutate({ model: schema.data, body: parsed.body })}
                 data-testid="deployment-test-send"

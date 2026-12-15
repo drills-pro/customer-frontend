@@ -483,6 +483,15 @@
           "pick": "Make this person a project admin",
           "nobody": "There is nobody else to make admin. Invite someone to the workspace first.",
           "confirm": "Make {{admin}} admin and remove {{name}}"
+        },
+        "roles": {
+          "open": "Edit roles for {{name}}",
+          "title": "Roles for {{name}}",
+          "body": "Choose the roles this person holds on this project. Leaving all unchecked gives them the project’s default access.",
+          "save": "Save roles",
+          "saved": "Roles updated for {{name}}",
+          "cancel": "Cancel",
+          "close": "Close"
         }
       }
     },
@@ -1217,7 +1226,8 @@
       "recent": "Recent calls from here",
       "noCalls": "No calls from here yet.",
       "usage": "This call counts toward your usage, like any other.",
-      "equivalent": "The same call from your own code"
+      "equivalent": "The same call from your own code",
+      "noAccess": "Your role does not include testing deployments."
     },
     "toast": {
       "stopFailed": "Could not stop the deployment",
@@ -1429,5 +1439,9 @@
   "roleHints": {
     "admin": "Can invite people, manage the workspace and its billing.",
     "member": "Can create projects and use the workspace’s data."
+  },
+  "noAccess": {
+    "title": "You do not have access to this page",
+    "body": "Your role does not include this action. Ask a workspace owner or admin if you need it."
   }
 }

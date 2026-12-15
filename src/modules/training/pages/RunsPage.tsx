@@ -3,7 +3,7 @@ import { Link, useParams } from '@tanstack/react-router';
 import { ArrowRight, Cpu } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
 import { ACTIVE_TRAINING, TRAINING_RUN_LIMIT, type TrainingRunSummary } from '@/modules/projects';
-import { useWorkspace } from '@/modules/workspaces';
+import { useCan, useWorkspace } from '@/modules/workspaces';
 import { useRuns } from '@/modules/training/api';
 import { usePresetLabel } from '@/modules/training/components/ModelStep';
 import { RunStatusBadge } from '@/modules/training/components/RunStatusBadge';
@@ -21,6 +21,7 @@ export function RunsPage() {
   const { t } = useTranslation();
   const { id: workspaceId, slug } = useWorkspace();
   const { projectId } = useParams({ from: FROM });
+  const canCreate = useCan('job.create', projectId);
   const { data, error, isError, isPending, refetch } = useRuns(workspaceId, projectId);
   const runs = data?.items ?? [];
 
@@ -64,12 +65,14 @@ export function RunsPage() {
             </EmptyState.Indicator>
             <EmptyState.Title>{t('training.list.empty.title')}</EmptyState.Title>
             <EmptyState.Description>{t('training.list.empty.body')}</EmptyState.Description>
-            <Button asChild variant="solid" data-testid="training-list-empty-new">
-              <Link to="/w/$slug/projects/$projectId/training/new" params={{ slug, projectId }}>
-                {t('training.list.empty.action')}
-                <ArrowRight />
-              </Link>
-            </Button>
+            {canCreate && (
+              <Button asChild variant="solid" data-testid="training-list-empty-new">
+                <Link to="/w/$slug/projects/$projectId/training/new" params={{ slug, projectId }}>
+                  {t('training.list.empty.action')}
+                  <ArrowRight />
+                </Link>
+              </Button>
+            )}
           </EmptyState.Content>
         </EmptyState.Root>
       ) : (

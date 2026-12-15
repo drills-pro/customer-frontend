@@ -4,6 +4,7 @@ import { ProblemCode } from '@/modules/deployments/constants';
 
 const BY_CODE: Record<ProblemCode, string> = {
   [ProblemCode.NotDeployable]: 'deployments.error.notDeployable',
+  [ProblemCode.TaskNotServable]: 'deployments.error.taskNotServable',
   [ProblemCode.DeployRisk]: 'deployments.error.risk',
   [ProblemCode.TooManyDeployments]: 'deployments.error.tooMany',
   [ProblemCode.DeploymentExists]: 'deployments.error.exists',

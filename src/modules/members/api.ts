@@ -26,7 +26,8 @@ export function useSetMemberRole(id: string) {
       unwrap(
         client.PUT('/v1/tenants/{tenant_id}/members/{user_sub}', { params: { path: { tenant_id: id, user_sub: sub } }, body: { role } }),
       ),
-    onSuccess: () => qc.invalidateQueries({ queryKey: membersKey(id) }),
+    // The person's capabilities come from /v1/me: a new role must show up on their next load.
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: membersKey(id) }), qc.invalidateQueries({ queryKey: meKey })]),
   });
 }
 

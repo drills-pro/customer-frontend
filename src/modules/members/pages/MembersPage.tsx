@@ -89,6 +89,7 @@ function MembersTable({ workspaceId }: { workspaceId: string }) {
     { label: t('role.member'), value: 'member' },
     { label: t('role.admin'), value: 'admin' },
   ];
+  const hints = { admin: t('roleHints.admin'), member: t('roleHints.member') } as const;
   return (
     <>
       <Table.ScrollArea borderWidth="2px" borderColor="border" borderRadius="l2">
@@ -123,16 +124,21 @@ function MembersTable({ workspaceId }: { workspaceId: string }) {
                         {t(`role.${m.role}`)}
                       </Badge>
                     ) : (
-                      <SimpleSelect
-                        size="sm"
-                        label={t('members.col.role')}
-                        hideLabel
-                        items={roles}
-                        value={m.role}
-                        onChange={(role) =>
-                          setRole.mutate({ sub: m.user_sub, role: role as 'admin' | 'member' }, { onError: (e) => fail(t, e) })
-                        }
-                      />
+                      <Stack gap="1">
+                        <SimpleSelect
+                          size="sm"
+                          label={t('members.col.role')}
+                          hideLabel
+                          items={roles}
+                          value={m.role}
+                          onChange={(role) =>
+                            setRole.mutate({ sub: m.user_sub, role: role as 'admin' | 'member' }, { onError: (e) => fail(t, e) })
+                          }
+                        />
+                        <Text textStyle="body-sm" color="fg.muted">
+                          {hints[m.role === 'admin' ? 'admin' : 'member']}
+                        </Text>
+                      </Stack>
                     )}
                   </Table.Cell>
                   <Table.Cell>{new Date(m.created_at).toLocaleDateString(i18n.resolvedLanguage)}</Table.Cell>

@@ -424,10 +424,59 @@ export const REPORT = {
   issues_omitted: 3,
 };
 
+const TENANT_ACTIONS = [
+  'billing.manage',
+  'project.create',
+  'project.list',
+  'tenant.admin',
+  'tenant.audit.read',
+  'tenant.member.manage',
+  'tenant.delete',
+  'tenant.transfer_ownership',
+];
+const PROJECT_ACTIONS = [
+  'api_key.manage',
+  'audit.read',
+  'dataset.read',
+  'dataset.write',
+  'deployment.manage',
+  'deployment.read',
+  'deployment.try',
+  'job.cancel',
+  'job.create',
+  'job.read',
+  'model.read',
+  'model.write',
+  'project.delete',
+  'project.member.manage',
+  'project.read',
+  'project.write',
+  'usage.read',
+];
+const VIEWER_ACTIONS = ['dataset.read', 'deployment.read', 'job.read', 'model.read', 'project.read', 'usage.read'];
 const capabilities = (role: Role) =>
   role === 'owner'
-    ? ['tenant.admin', 'tenant.member.manage', 'tenant.delete', 'tenant.transfer_ownership', 'project.list']
-    : ['project.list'];
+    ? TENANT_ACTIONS
+    : role === 'admin'
+      ? TENANT_ACTIONS.filter((a) => a !== 'tenant.delete' && a !== 'tenant.transfer_ownership')
+      : ['project.create', 'project.list'];
+const projectActions = (role: Role, p: ProjectRec, projectMembers: ProjectMemberRec[]) => {
+  if (role === 'owner' || role === 'admin') return PROJECT_ACTIONS;
+  const actions = new Set(
+    p.visibility === 'internal' && p.default_access === 'edit'
+      ? [...VIEWER_ACTIONS, 'dataset.write', 'deployment.try', 'job.cancel', 'job.create', 'model.write', 'project.write']
+      : VIEWER_ACTIONS,
+  );
+  for (const r of projectMembers.find((m) => m.user_sub === 'me')?.roles ?? []) {
+    if (r === 'project_admin') return PROJECT_ACTIONS;
+    if (r === 'editor')
+      ['dataset.write', 'deployment.try', 'job.cancel', 'job.create', 'model.write', 'project.write'].forEach((a) => actions.add(a));
+    if (r === 'dataset_editor') actions.add('dataset.write');
+    if (r === 'model_editor') ['job.cancel', 'job.create', 'model.write'].forEach((a) => actions.add(a));
+    if (r === 'deployer') ['deployment.manage', 'deployment.try', 'api_key.manage'].forEach((a) => actions.add(a));
+  }
+  return [...actions].sort();
+};
 
 export const DELETED_AT = '2026-11-18T00:00:00Z';
 export const RESTORABLE_UNTIL = '2026-12-18T00:00:00Z';
@@ -551,6 +600,10 @@ export async function installApi(page: Page, state: ApiState) {
           role: w.role,
           status: w.status,
           capabilities: capabilities(w.role),
+          projects:
+            w.slug === ACME_SLUG
+              ? [state.project, ...state.extraProjects].map((p) => ({ id: p.id, actions: projectActions(w.role, p, state.projectMembers) }))
+              : [],
         })),
       });
     }

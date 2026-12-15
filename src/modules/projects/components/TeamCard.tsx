@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Avatar, Badge, Box, Card, EmptyState, HStack, IconButton, Skeleton, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { Trash, Users } from 'pixelarticons/react';
+import { Pencil, Trash, Users } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
 import { useProjectMembers, type ProjectDetail } from '@/modules/projects/api';
+import { EditRolesDialog } from '@/modules/projects/components/EditRolesDialog';
 import { RemoveMemberDialog, type Person } from '@/modules/projects/components/RemoveMemberDialog';
-import { ADMIN_ROLE, PROJECT_ROLES } from '@/modules/projects/constants';
+import { PROJECT_ROLES } from '@/modules/projects/constants';
 import { membersQuery } from '@/modules/members';
 import { useCan, useMe, useWorkspace } from '@/modules/workspaces';
 
@@ -24,6 +25,7 @@ export function TeamCard({ project }: { project: ProjectDetail }) {
   const { data: members, isPending, isError } = useProjectMembers(workspace.id, project.id);
   const { data: people } = useQuery({ ...membersQuery(workspace.id), enabled: isAdmin });
   const [removing, setRemoving] = useState<Person | null>(null);
+  const [editing, setEditing] = useState<Person | null>(null);
 
   const nameOf = (sub: string) => {
     if (sub === me.sub) return me.name ?? me.email ?? t('projects.overview.team.you');
@@ -40,8 +42,8 @@ export function TeamCard({ project }: { project: ProjectDetail }) {
         roles: members?.find((m) => m.user_sub === p.user_sub)?.roles ?? [],
       }))
     : roster;
-  // Hiding is a courtesy; the API decides. A workspace admin or one of the project's admins may manage the team.
-  const canManage = isAdmin || !!members?.find((m) => m.user_sub === me.sub)?.roles.includes(ADMIN_ROLE);
+  // Hiding is a courtesy; the API decides. The workspace admin and the project's admins get the action from /v1/me.
+  const canManage = useCan('project.member.manage', project.id);
 
   return (
     <Card.Root variant="outline" data-testid="project-team">
@@ -96,16 +98,28 @@ export function TeamCard({ project }: { project: ProjectDetail }) {
                     </HStack>
                   </Box>
                   {canManage && (
-                    <IconButton
-                      variant="ghost"
-                      size="xs"
-                      color="fg.muted"
-                      aria-label={t('projects.overview.team.remove.open', { name })}
-                      data-testid={`project-team-remove-${member.user_sub}`}
-                      onClick={() => setRemoving({ sub: member.user_sub, name, roles: member.roles })}
-                    >
-                      <Trash />
-                    </IconButton>
+                    <>
+                      <IconButton
+                        variant="ghost"
+                        size="xs"
+                        color="fg.muted"
+                        aria-label={t('projects.overview.team.roles.open', { name })}
+                        data-testid={`project-team-roles-${member.user_sub}`}
+                        onClick={() => setEditing({ sub: member.user_sub, name, roles: member.roles })}
+                      >
+                        <Pencil />
+                      </IconButton>
+                      <IconButton
+                        variant="ghost"
+                        size="xs"
+                        color="fg.muted"
+                        aria-label={t('projects.overview.team.remove.open', { name })}
+                        data-testid={`project-team-remove-${member.user_sub}`}
+                        onClick={() => setRemoving({ sub: member.user_sub, name, roles: member.roles })}
+                      >
+                        <Trash />
+                      </IconButton>
+                    </>
                   )}
                 </HStack>
               );
@@ -116,6 +130,7 @@ export function TeamCard({ project }: { project: ProjectDetail }) {
           {t(`newProject.visibilityHelp.${project.visibility}`, { workspace: workspace.name })}
         </Text>
       </Card.Body>
+      <EditRolesDialog workspaceId={workspace.id} projectId={project.id} target={editing} onClose={() => setEditing(null)} />
       <RemoveMemberDialog
         workspaceId={workspace.id}
         projectId={project.id}

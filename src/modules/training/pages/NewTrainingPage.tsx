@@ -4,7 +4,8 @@ import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
 import { useProjectDetail, type TaskType } from '@/modules/projects';
-import { useWorkspace } from '@/modules/workspaces';
+import { useCan, useWorkspace } from '@/modules/workspaces';
+import { NoAccess } from '@/shared/ui/NoAccess';
 import { useIdempotencyKey } from '@/shared/api/idempotency';
 import { SummaryCard, WizardBody, WizardSteps, type SummaryRow } from '@/shared/ui/wizard';
 import { useCreateRun, usePresets, useRunOnce, type TrainingRun } from '@/modules/training/api';
@@ -31,6 +32,11 @@ const EMPTY = '-';
 /** Choose the data, the preset and its settings, review, then start the run and follow it on its page. `?clone=<run>` starts from
  * that run's data, preset and settings; a run that is gone just means starting from the defaults. */
 export function NewTrainingPage() {
+  const { projectId } = useParams({ from: FROM });
+  return useCan('job.create', projectId) ? <NewTrainingForm /> : <NoAccess />;
+}
+
+function NewTrainingForm() {
   const { t } = useTranslation();
   const { id: workspaceId, slug } = useWorkspace();
   const { projectId } = useParams({ from: FROM });

@@ -9,6 +9,7 @@ import { putFile } from '@/shared/api/upload';
 import { ImportSource, WRITE_DENIED_RECHECK_MS } from '@/modules/datasets/constants';
 import { isConflict, isForbidden, UploadFailed, UploadLinkLost } from '@/modules/datasets/errors';
 import { STATUS_UI } from '@/modules/datasets/status';
+import { useCan } from '@/modules/workspaces';
 
 export type DatasetSummary = Schemas['DatasetSummary'];
 export type DatasetVersion = Schemas['DatasetVersion'];
@@ -37,7 +38,16 @@ const noteDenied = (qc: QueryClient, projectId: string) => (e: unknown) => {
   setTimeout(() => qc.setQueryData(deniedKey(projectId), false), WRITE_DENIED_RECHECK_MS);
 };
 export function useWriteDenied(projectId: string) {
-  return useQuery({ queryKey: deniedKey(projectId), queryFn: () => false, initialData: false, staleTime: Infinity, gcTime: Infinity }).data;
+  // The latch covers a 403 the capability list missed; the capability covers a fresh load where no write was tried yet.
+  const latched = useQuery({
+    queryKey: deniedKey(projectId),
+    queryFn: () => false,
+    initialData: false,
+    staleTime: Infinity,
+    gcTime: Infinity,
+  }).data;
+  const canWrite = useCan('dataset.write', projectId);
+  return latched || !canWrite;
 }
 
 /** A 409 means someone else moved the import: the server state wins, so refetch it. */

@@ -104,7 +104,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/v1/admin/job-packages/{name}/register': {
+  '/v1/admin/job-packages/{name}/target': {
     parameters: {
       query?: never;
       header?: never;
@@ -114,11 +114,12 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Register Package
-     * @description Register a zip CI already put in the staging bucket as a candidate: the body names only its key, and core-api reads
-     *     the object back and checks its hash and contents.
+     * Target Package
+     * @description CI's call for a version: the staged zip is checked, registered, smoked, and becomes the target of its package once the smoke
+     *     passed (the poller moves it). A version that already passed moves at once, which is how a rollback is made. Nobody has to act
+     *     in between: a failed smoke is run again by the next call.
      */
-    post: operations['register_package_v1_admin_job_packages__name__register_post'];
+    post: operations['target_package_v1_admin_job_packages__name__target_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -135,8 +136,8 @@ export interface paths {
     get?: never;
     /**
      * Set Package Status
-     * @description Promote a candidate to stable (new runs use the newest stable) or retire a package. Runs already created keep theirs.
-     *     A ray_training (core) smoke ran every bundle stable when it started, so passing it is the core x bundle gate of planning/25.
+     * @description A manual move: promote a candidate whose smoke passed (the one it replaces is retired) or retire a package that is not the
+     *     target. A manual promotion sticks until CI registers a newer version.
      */
     put: operations['set_package_status_v1_admin_job_packages__name___sha256__status_put'];
     post?: never;
@@ -352,27 +353,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/v1/admin/task-bundles/register': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Register Bundle
-     * @description Register a bundle CI put in the staging bucket: core-api reads it back, validates the zip and its manifest, records
-     *     a candidate and starts its smoke on the stable core.
-     */
-    post: operations['register_bundle_v1_admin_task_bundles_register_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/v1/admin/task-bundles': {
     parameters: {
       query?: never;
@@ -478,7 +458,7 @@ export interface paths {
     get: operations['get_bundle_settings_v1_admin_task_bundles__slug__settings_get'];
     /**
      * Put Bundle Settings
-     * @description auto_promote=false keeps a person in the loop for this task: a bundle whose smoke passed waits for a PUT .../status.
+     * @description auto_promote=false keeps a person in the loop for this task: a bundle whose smoke passed waits for a target call.
      */
     put: operations['put_bundle_settings_v1_admin_task_bundles__slug__settings_put'];
     post?: never;
@@ -497,7 +477,7 @@ export interface paths {
     };
     /**
      * Get Bundle
-     * @description One bundle; CI polls this for smoke_status after register.
+     * @description One bundle; CI polls this for smoke_status after its target call.
      */
     get: operations['get_bundle_v1_admin_task_bundles__slug___sha256__get'];
     put?: never;
@@ -518,8 +498,8 @@ export interface paths {
     get?: never;
     /**
      * Set Bundle Status
-     * @description Promote a bundle whose smoke passed (409 otherwise): it becomes the task's only stable bundle and the task's row and
-     *     presets are rewritten from its manifest. Promoting an older sha is the rollback. Retiring the stable one is a 409.
+     * @description A manual move: promote a bundle whose smoke passed (409 otherwise) or retire one that is not stable. Promoting it rewrites the
+     *     task's row and presets from its manifest; promoting an older sha is the rollback. A manual promotion sticks until CI's next bundle.
      */
     put: operations['set_bundle_status_v1_admin_task_bundles__slug___sha256__status_put'];
     post?: never;
@@ -645,14 +625,12 @@ export interface paths {
      * Create Tenant
      * @description Provision an organisation.
      *
-     *     Three steps, in the order scripts/zitadel-bootstrap.sh does them by
-     *     hand: the Zitadel org, the tenant row that maps to it, and the Default
-     *     team every tenant is assumed to have (FR1 - project creation
-     *     falls back to it, so a tenant without one cannot hold a project).
+     *     Two steps, all Postgres: the tenant row, then the Default team every tenant is assumed to have
+     *     (FR1 - project creation falls back to it, so a tenant without one cannot hold a project).
      *
-     *     `zitadel_org_id` adopts an org that already exists rather than making
-     *     a new one, which is the case the bootstrap script covers: the org came
-     *     first and only the platform-side mapping is missing.
+     *     `zitadel_org_id` maps an org that already exists rather than making a new one, which is the
+     *     case scripts/zitadel-bootstrap.sh covers: the org came first and only the platform-side mapping
+     *     is missing. Nothing here creates or provisions a Zitadel org.
      *
      *     An `internal` tenant (staff testing on prod) gets the caller as its
      *     owner, since nobody else could act in it; other staff join by invitation.
@@ -2149,6 +2127,36 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * Action
+     * @enum {string}
+     */
+    Action:
+      | 'tenant.admin'
+      | 'tenant.member.manage'
+      | 'tenant.audit.read'
+      | 'billing.manage'
+      | 'tenant.delete'
+      | 'tenant.transfer_ownership'
+      | 'project.create'
+      | 'project.list'
+      | 'project.read'
+      | 'project.write'
+      | 'project.delete'
+      | 'project.member.manage'
+      | 'audit.read'
+      | 'dataset.read'
+      | 'dataset.write'
+      | 'job.read'
+      | 'job.create'
+      | 'job.cancel'
+      | 'model.read'
+      | 'model.write'
+      | 'deployment.read'
+      | 'deployment.try'
+      | 'deployment.manage'
+      | 'usage.read'
+      | 'api_key.manage';
     /** ActivityItem */
     ActivityItem: {
       /**
@@ -2588,6 +2596,7 @@ export interface components {
       name: string;
       /** Zitadel Org Id */
       zitadel_org_id: string | null;
+      status: components['schemas']['IdentityStatus'];
       /** Plan Tier */
       plan_tier: string;
       /**
@@ -2595,7 +2604,6 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
-      status: components['schemas']['IdentityStatus'];
     };
     /** CreatedWebhook */
     CreatedWebhook: {
@@ -3404,15 +3412,6 @@ export interface components {
      * @enum {string}
      */
     OfferStatus: 'pending' | 'expired';
-    /** OrgOwner */
-    OrgOwner: {
-      /** User Id */
-      user_id: string;
-      /** Display Name */
-      display_name: string | null;
-      /** Login Name */
-      login_name: string | null;
-    };
     /**
      * Outcome
      * @enum {string}
@@ -3712,11 +3711,19 @@ export interface components {
        * @default 0
        */
       early_stopping_patience: number;
+      /** Display Name */
+      display_name?: string | null;
+      /** Description */
+      description?: string | null;
     };
     /** PresetSummary */
     PresetSummary: {
       /** Name */
       name: string;
+      /** Display Name */
+      display_name?: string | null;
+      /** Description */
+      description?: string | null;
       base_model: components['schemas']['TrainBaseModel'] | null;
       /** Learning Rate */
       learning_rate: number;
@@ -3772,6 +3779,19 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+    };
+    /** ProjectCapabilities */
+    ProjectCapabilities: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Actions
+       * @description Project-scoped actions the caller holds on this project
+       */
+      actions: components['schemas']['Action'][];
     };
     /** ProjectDetail */
     ProjectDetail: {
@@ -3895,11 +3915,6 @@ export interface components {
       created_at: string;
       /** Default Test Dataset Id */
       default_test_dataset_id: string | null;
-    };
-    /** RegisterBody */
-    RegisterBody: {
-      /** S3 Key */
-      s3_key: string;
     };
     /**
      * Resample
@@ -4037,9 +4052,16 @@ export interface components {
        */
       duplicates_skipped: number;
     };
-    /** StatusBody */
+    /**
+     * StatusBody
+     * @description stable promotes a candidate whose smoke passed (the one it replaces is retired); retired takes a package out of use.
+     */
     StatusBody: {
-      status: components['schemas']['PackageStatus'];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'stable' | 'retired';
     };
     /**
      * StepKey
@@ -4058,6 +4080,11 @@ export interface components {
       csv_max_rows: number;
       /** Csv Max Columns */
       csv_max_columns: number;
+    };
+    /** TargetBody */
+    TargetBody: {
+      /** S3 Key */
+      s3_key: string;
     };
     /**
      * TaskBundle
@@ -4178,6 +4205,10 @@ export interface components {
        * @default 0
        */
       early_stopping_patience: number;
+      /** Display Name */
+      display_name?: string | null;
+      /** Description */
+      description?: string | null;
       task: components['schemas']['TaskType'];
       /** Name */
       name: string;
@@ -4353,6 +4384,7 @@ export interface components {
       name: string;
       /** Zitadel Org Id */
       zitadel_org_id: string | null;
+      status: components['schemas']['IdentityStatus'];
       /** Plan Tier */
       plan_tier: string;
       /**
@@ -4364,12 +4396,11 @@ export interface components {
       project_count: number;
       /** Member Count */
       member_count: number;
-      status: components['schemas']['IdentityStatus'];
-      owner: components['schemas']['OrgOwner'] | null;
+      owner: components['schemas']['TenantOwner'] | null;
     };
     /**
      * TenantMember
-     * @description A row of admin_tenant_members(), with the person Zitadel knows behind it.
+     * @description A row of admin_tenant_members(), with the person principals knows behind it.
      */
     TenantMember: {
       /** Display Name */
@@ -4378,7 +4409,6 @@ export interface components {
       email: string | null;
       /** Login Name */
       login_name: string | null;
-      status: components['schemas']['IdentityStatus'];
       /** User Id */
       user_id: string;
       /** Roles */
@@ -4389,6 +4419,18 @@ export interface components {
       project_count: number;
       /** Joined At */
       joined_at: string | null;
+    };
+    /**
+     * TenantOwner
+     * @description The owner of one tenant: the subject, and the person principals knows behind it, if any.
+     */
+    TenantOwner: {
+      /** User Id */
+      user_id: string;
+      /** Display Name */
+      display_name: string | null;
+      /** Login Name */
+      login_name: string | null;
     };
     /**
      * TenantProject
@@ -4450,11 +4492,6 @@ export interface components {
        * @default true
        */
       require_review_before_training: boolean;
-      /**
-       * Allow Public Models
-       * @default false
-       */
-      allow_public_models: boolean;
     };
     /** TenantSettingsOut */
     TenantSettingsOut: {
@@ -4486,7 +4523,12 @@ export interface components {
        * Capabilities
        * @description Tenant-level actions the role holds
        */
-      capabilities: string[];
+      capabilities: components['schemas']['Action'][];
+      /**
+       * Projects
+       * @description Every project the caller can see, with what they may do there
+       */
+      projects?: components['schemas']['ProjectCapabilities'][];
     };
     /** TenantsSummary */
     TenantsSummary: {
@@ -4815,6 +4857,7 @@ export interface components {
       name: string;
       /** Zitadel Org Id */
       zitadel_org_id: string | null;
+      status: components['schemas']['IdentityStatus'];
       /** Plan Tier */
       plan_tier: string;
       /**
@@ -4831,8 +4874,7 @@ export interface components {
       dataset_count: number;
       /** Model Count */
       model_count: number;
-      status: components['schemas']['IdentityStatus'];
-      owner: components['schemas']['OrgOwner'] | null;
+      owner: components['schemas']['TenantOwner'] | null;
     };
     /** Member */
     app__modules__user__projects__schemas__Member: {
@@ -5069,20 +5111,20 @@ export interface operations {
       };
     };
   };
-  register_package_v1_admin_job_packages__name__register_post: {
+  target_package_v1_admin_job_packages__name__target_post: {
     parameters: {
       query?: never;
       header?: {
         'x-admin-user'?: string | null;
       };
       path: {
-        name: components['schemas']['JobPackageName'];
+        name: string;
       };
       cookie?: never;
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['RegisterBody'];
+        'application/json': components['schemas']['TargetBody'];
       };
     };
     responses: {
@@ -5616,41 +5658,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  register_bundle_v1_admin_task_bundles_register_post: {
-    parameters: {
-      query?: never;
-      header?: {
-        'x-admin-user'?: string | null;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['RegisterBody'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TaskBundle'];
-        };
       };
       /** @description Validation Error */
       422: {

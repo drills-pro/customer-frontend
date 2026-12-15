@@ -6,12 +6,17 @@ import { toaster } from '@/components/toaster';
 import { DEFAULT_VISIBILITY, useCreateProject, useSetProjectVisibility, type TaskType, type Visibility } from '@/modules/projects/api';
 import { BasicsStep } from '@/modules/projects/components/BasicsStep';
 import { TaskStep } from '@/modules/projects/components/TaskStep';
-import { useWorkspace } from '@/modules/workspaces';
+import { useCan, useWorkspace } from '@/modules/workspaces';
 import { errorKey } from '@/shared/api/errors';
+import { NoAccess } from '@/shared/ui/NoAccess';
 import { SummaryCard, type SummaryRow } from '@/shared/ui/wizard';
 
 /** One screen: the name, the task and the visibility, with the summary beside them. Creating it opens the project. */
 export function NewProjectPage() {
+  return useCan('project.create') ? <NewProjectView /> : <NoAccess />;
+}
+
+function NewProjectView() {
   const { t } = useTranslation();
   const workspace = useWorkspace();
   return (

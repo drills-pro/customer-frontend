@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router';
 import { CloudServer, Upload } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
 import { DeploymentStatus } from '@/modules/projects';
-import { useWorkspace } from '@/modules/workspaces';
+import { useCan, useWorkspace } from '@/modules/workspaces';
 import { useCreateDeployment, useRunLineage, type DeploymentCreated } from '@/modules/deployments/api';
 import { deploymentErrorKey, isRisk } from '@/modules/deployments/errors';
 import { newIdempotencyKey } from '@/shared/api/idempotency';
@@ -18,6 +18,7 @@ export function DeployRunButton({ projectId, runId }: { projectId: string; runId
   const { t } = useTranslation();
   const { id: workspaceId, slug } = useWorkspace();
   const lineage = useRunLineage(projectId, runId);
+  const canDeploy = useCan('deployment.manage', projectId);
   const create = useCreateDeployment(workspaceId, projectId);
   const [open, setOpen] = useState(false);
   // One key per attempt: a double click or a network retry replays the first answer instead of minting a second deployment.
@@ -58,10 +59,12 @@ export function DeployRunButton({ projectId, runId }: { projectId: string; runId
         </Button>
       ) : (
         // Outline: the project header holds the screen's one solid button.
-        <Button size="sm" onClick={() => setOpen(true)} loading={lineage.isPending} data-testid="training-run-deploy">
-          <Upload />
-          {t('deployments.deploy.open')}
-        </Button>
+        canDeploy && (
+          <Button size="sm" onClick={() => setOpen(true)} loading={lineage.isPending} data-testid="training-run-deploy">
+            <Upload />
+            {t('deployments.deploy.open')}
+          </Button>
+        )
       )}
       {/* Mounted apart from the trigger: once the deploy lands the trigger turns into a link, and the key must stay on screen. */}
       <Dialog.Root

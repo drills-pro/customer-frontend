@@ -4,7 +4,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { Pause, Play, Trash, WarningDiamond } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
 import { toaster } from '@/components/toaster';
-import { useWorkspace } from '@/modules/workspaces';
+import { useCan, useWorkspace } from '@/modules/workspaces';
 import { useDeleteDeployment, useMoveDeployment, type Deployment } from '@/modules/deployments/api';
 import { deploymentErrorKey } from '@/modules/deployments/errors';
 import { statusUi } from '@/modules/deployments/status';
@@ -15,12 +15,14 @@ export function DeploymentActions({ deployment }: { deployment: Deployment }) {
   const { id: workspaceId } = useWorkspace();
   const move = useMoveDeployment(workspaceId, deployment.project_id, deployment.id);
   const ui = statusUi(deployment.status);
+  const canManage = useCan('deployment.manage', deployment.project_id);
   const to = ui.stop ? 'stop' : ui.start ? 'start' : null;
   const run = (step: 'stop' | 'start') =>
     move.mutate(step, {
       onError: (e) => toaster.create({ type: 'error', title: t(`deployments.toast.${step}Failed`), description: t(deploymentErrorKey(e)) }),
     });
 
+  if (!canManage) return null;
   return (
     <HStack gap="2" flexShrink={0}>
       {to && (

@@ -1,5 +1,5 @@
 import { createContext, useContext, useLayoutEffect, type ReactNode } from 'react';
-import { setApiTenant } from '@/shared/api/client';
+import { setApiTenant, type Schemas } from '@/shared/api/client';
 import type { WorkspaceSummary } from '@/modules/workspaces/api';
 
 const Ctx = createContext<WorkspaceSummary | null>(null);
@@ -19,6 +19,13 @@ export function useWorkspace(): WorkspaceSummary {
   return v;
 }
 
-/** Capability strings come from /v1/me (e.g. 'tenant.admin'). Hiding is a courtesy; the API still decides. */
-export const useCan = (capability: 'tenant.admin' | 'tenant.member.manage' | 'tenant.delete' | 'tenant.transfer_ownership') =>
-  useWorkspace().capabilities.includes(capability);
+/** The actions core-api's policy can grant (generated from core-api's OpenAPI spec). */
+export type Capability = Schemas['Action'];
+
+/** Capability strings come from /v1/me (e.g. 'tenant.admin'). Hiding is a courtesy; the API still decides.
+ *  With a project id it answers for that project: the workspace role and the roles the person holds there. */
+export const useCan = (capability: Capability, projectId?: string) => {
+  const workspace = useWorkspace();
+  if (!projectId) return workspace.capabilities.includes(capability);
+  return workspace.projects?.find((p) => p.id === projectId)?.actions.includes(capability) ?? false;
+};

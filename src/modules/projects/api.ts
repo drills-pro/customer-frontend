@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { client, unwrap, type Schemas } from '@/shared/api/client';
 import { usePagedList } from '@/shared/api/paged';
+import { meKey } from '@/modules/workspaces';
 
 export type ProjectSummary = Schemas['ProjectSummary'];
 type Count = 'datasets' | 'models' | 'deployments';
@@ -145,7 +146,12 @@ export function useSetProjectMemberRoles(workspaceId: string, projectId: string)
           body: { roles },
         }),
       ),
-    onSuccess: () => qc.invalidateQueries({ queryKey: projectMembersKey(workspaceId, projectId) }),
+    // Project roles change the person's project capabilities in /v1/me.
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: projectMembersKey(workspaceId, projectId) }),
+        qc.invalidateQueries({ queryKey: meKey }),
+      ]),
   });
 }
 
@@ -155,6 +161,10 @@ export function useRemoveProjectMember(workspaceId: string, projectId: string) {
   return useMutation({
     mutationFn: (sub: string) =>
       unwrap(client.DELETE('/v1/projects/{project_id}/members/{user_sub}', { params: { path: { project_id: projectId, user_sub: sub } } })),
-    onSuccess: () => qc.invalidateQueries({ queryKey: projectMembersKey(workspaceId, projectId) }),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: projectMembersKey(workspaceId, projectId) }),
+        qc.invalidateQueries({ queryKey: meKey }),
+      ]),
   });
 }

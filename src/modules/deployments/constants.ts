@@ -16,6 +16,7 @@ export const JSON_INDENT = 2;
 /** `code` of a problem+json body. Values mirror core-api (deployments/constants.py). Branch on these, never on the HTTP text. */
 export const ProblemCode = {
   NotDeployable: 'not_deployable',
+  TaskNotServable: 'task_not_servable',
   DeployRisk: 'deploy_risk_unacknowledged',
   TooManyDeployments: 'too_many_deployments',
   DeploymentExists: 'deployment_exists',

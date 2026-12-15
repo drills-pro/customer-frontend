@@ -1226,7 +1226,8 @@
       "deleteFailed": "Could not delete the deployment"
     },
     "error": {
-      "notDeployable": "This run has no model to deploy. Only a finished run can be deployed.",
+      "notDeployable": "This run has no deployable model. Train it again to get one.",
+      "taskNotServable": "Deploying this kind of model is not available yet.",
       "risk": "Confirm that you want to deploy a run that was not tested.",
       "tooMany": "Your plan's limit of live deployments is reached. Stop or delete one first.",
       "exists": "This model version is already deployed.",
@@ -1424,5 +1425,9 @@
     "back": "Back",
     "done": "Got it",
     "close": "Close tour"
+  },
+  "roleHints": {
+    "admin": "Can invite people, manage the workspace and its billing.",
+    "member": "Can create projects and use the workspace’s data."
   }
 }

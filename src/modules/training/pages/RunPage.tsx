@@ -5,7 +5,7 @@ import { Copy } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
 import { DeployRunButton } from '@/modules/deployments';
 import { TrainingStatus } from '@/modules/projects';
-import { useWorkspace } from '@/modules/workspaces';
+import { useCan, useWorkspace } from '@/modules/workspaces';
 import { NotFound } from '@/shared/ui/NotFound';
 import { useRun, type TrainingRun } from '@/modules/training/api';
 import { ConfigCard } from '@/modules/training/components/ConfigCard';
@@ -83,6 +83,8 @@ export function RunPage() {
 
 /** The run's name line, what it trained, and its actions: start another like it, and stop it while it moves. */
 function RunHeader({ run, projectId }: { run: TrainingRun; projectId: string }) {
+  const canCancel = useCan('job.cancel', projectId);
+  const canCreate = useCan('job.create', projectId);
   const { t, i18n } = useTranslation();
   const { slug } = useWorkspace();
   const presetLabel = usePresetLabel();
@@ -105,19 +107,21 @@ function RunHeader({ run, projectId }: { run: TrainingRun; projectId: string }) 
         </HStack>
       </Box>
       <HStack gap="2" flexShrink={0}>
-        <Button asChild size="sm">
-          <Link
-            to="/w/$slug/projects/$projectId/training/new"
-            params={{ slug, projectId }}
-            search={{ clone: run.id }}
-            data-testid="training-run-clone"
-          >
-            <Copy />
-            {t('training.run.clone')}
-          </Link>
-        </Button>
+        {canCreate && (
+          <Button asChild size="sm">
+            <Link
+              to="/w/$slug/projects/$projectId/training/new"
+              params={{ slug, projectId }}
+              search={{ clone: run.id }}
+              data-testid="training-run-clone"
+            >
+              <Copy />
+              {t('training.run.clone')}
+            </Link>
+          </Button>
+        )}
         {run.status === TrainingStatus.Succeeded && <DeployRunButton projectId={projectId} runId={run.id} />}
-        {statusUi(run.status).cancel && <StopRunDialog projectId={projectId} runId={run.id} />}
+        {canCancel && statusUi(run.status).cancel && <StopRunDialog projectId={projectId} runId={run.id} />}
       </HStack>
     </Flex>
   );

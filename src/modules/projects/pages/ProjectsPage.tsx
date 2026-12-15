@@ -10,7 +10,7 @@ import { ProjectFilters } from '@/modules/projects/components/ProjectFilters';
 import { ProjectMenu } from '@/modules/projects/components/ProjectMenu';
 import { ProjectsTable } from '@/modules/projects/components/ProjectsTable';
 import { DEFAULT_FILTERS, visibleProjects, type ProjectFiltersState } from '@/modules/projects/filters';
-import { useWorkspace } from '@/modules/workspaces';
+import { useCan, useWorkspace } from '@/modules/workspaces';
 import { errorKey } from '@/shared/api/errors';
 import { tourTarget, TourTarget } from '@/shared/tour';
 
@@ -18,6 +18,7 @@ import { tourTarget, TourTarget } from '@/shared/tour';
 export function ProjectsPage() {
   const { t } = useTranslation();
   const workspace = useWorkspace();
+  const canCreate = useCan('project.create');
   return (
     <Stack gap="6">
       <Flex align="end" justify="space-between" gap="4" wrap="wrap">
@@ -29,12 +30,14 @@ export function ProjectsPage() {
             {t('projects.subtitle')}
           </Text>
         </Box>
-        <Button asChild variant="solid" {...tourTarget(TourTarget.ProjectsCreate)}>
-          <Link to="/w/$slug/projects/new" params={{ slug: workspace.slug }}>
-            <Plus />
-            {t('projects.create')}
-          </Link>
-        </Button>
+        {canCreate && (
+          <Button asChild variant="solid" {...tourTarget(TourTarget.ProjectsCreate)}>
+            <Link to="/w/$slug/projects/new" params={{ slug: workspace.slug }}>
+              <Plus />
+              {t('projects.create')}
+            </Link>
+          </Button>
+        )}
       </Flex>
       <ProjectList workspaceId={workspace.id} slug={workspace.slug} />
     </Stack>
@@ -43,6 +46,7 @@ export function ProjectsPage() {
 
 function ProjectList({ workspaceId, slug }: { workspaceId: string; slug: string }) {
   const { t, i18n } = useTranslation();
+  const canCreate = useCan('project.create');
   const { projects, error, isError, isPending, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = useProjects(workspaceId);
   const [filters, setFilters] = useState<ProjectFiltersState>(DEFAULT_FILTERS);
   const columns = useProjectColumns();
@@ -75,12 +79,14 @@ function ProjectList({ workspaceId, slug }: { workspaceId: string; slug: string 
           </EmptyState.Indicator>
           <EmptyState.Title>{t('projects.empty.title')}</EmptyState.Title>
           <EmptyState.Description>{t('projects.empty.body')}</EmptyState.Description>
-          <Button asChild variant="solid">
-            <Link to="/w/$slug/projects/new" params={{ slug }}>
-              <Plus />
-              {t('projects.create')}
-            </Link>
-          </Button>
+          {canCreate && (
+            <Button asChild variant="solid">
+              <Link to="/w/$slug/projects/new" params={{ slug }}>
+                <Plus />
+                {t('projects.create')}
+              </Link>
+            </Button>
+          )}
         </EmptyState.Content>
       </EmptyState.Root>
     );
@@ -107,25 +113,27 @@ function ProjectList({ workspaceId, slug }: { workspaceId: string; slug: string 
           {visible.map((project) => (
             <ProjectCard key={project.id} project={project} created={created(project.created_at)} menu={menu(project)} />
           ))}
-          <Button
-            asChild
-            variant="plain"
-            h="auto"
-            minH="40"
-            flexDirection="column"
-            gap="3"
-            borderRadius="l3"
-            borderWidth="2px"
-            borderStyle="dashed"
-            borderColor="border.emphasized"
-            color="fg.muted"
-            _hover={{ borderColor: 'brand-text', bg: 'brand.subtle', color: 'brand-text' }}
-          >
-            <Link to="/w/$slug/projects/new" params={{ slug }}>
-              <Plus />
-              {t('projects.create')}
-            </Link>
-          </Button>
+          {canCreate && (
+            <Button
+              asChild
+              variant="plain"
+              h="auto"
+              minH="40"
+              flexDirection="column"
+              gap="3"
+              borderRadius="l3"
+              borderWidth="2px"
+              borderStyle="dashed"
+              borderColor="border.emphasized"
+              color="fg.muted"
+              _hover={{ borderColor: 'brand-text', bg: 'brand.subtle', color: 'brand-text' }}
+            >
+              <Link to="/w/$slug/projects/new" params={{ slug }}>
+                <Plus />
+                {t('projects.create')}
+              </Link>
+            </Button>
+          )}
         </SimpleGrid>
       ) : (
         <ProjectsTable projects={visible} columns={columns} created={created} menu={menu} />

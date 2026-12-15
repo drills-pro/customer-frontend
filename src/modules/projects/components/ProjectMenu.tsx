@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { toaster } from '@/components/toaster';
 import { useDeleteProject, useRestoreProject, useUpdateProjectStatus, type ProjectSummary } from '@/modules/projects/api';
 import { errorKey } from '@/shared/api/errors';
+import { useCan } from '@/modules/workspaces';
 
 /** A project's actions: copy its id, archive (hide) or bring it back, move it to the Trash (restorable until a date). */
 export function ProjectMenu({ project, workspaceId }: { project: ProjectSummary; workspaceId: string }) {
@@ -15,6 +16,8 @@ export function ProjectMenu({ project, workspaceId }: { project: ProjectSummary;
   const [confirming, setConfirming] = useState(false);
   const archived = project.status === 'archived';
   const fail = (title: string) => (e: unknown) => toaster.create({ type: 'error', title, description: t(errorKey(e)) });
+  const canWrite = useCan('project.write', project.id);
+  const canDelete = useCan('project.delete', project.id);
 
   const copyId = () =>
     navigator.clipboard.writeText(project.id).then(
@@ -83,24 +86,28 @@ export function ProjectMenu({ project, workspaceId }: { project: ProjectSummary;
                 <Copy />
                 {t('projects.copyId')}
               </Menu.Item>
-              <Menu.Item value="archive" disabled={updateStatus.isPending} onSelect={toggleArchive} data-testid="project-menu-archive">
-                {archived ? <Undo /> : <Archive />}
-                <Box>
-                  <Text>{t(archived ? 'projects.menu.unarchive' : 'projects.menu.archive')}</Text>
-                  <Text textStyle="body-sm" color="fg.muted">
-                    {t(archived ? 'projects.menu.unarchiveHint' : 'projects.menu.archiveHint')}
-                  </Text>
-                </Box>
-              </Menu.Item>
-              <Menu.Item value="trash" onSelect={() => setConfirming(true)} data-testid="project-menu-trash">
-                <Trash />
-                <Box>
-                  <Text>{t('projects.menu.trash')}</Text>
-                  <Text textStyle="body-sm" color="fg.muted">
-                    {t('projects.menu.trashHint')}
-                  </Text>
-                </Box>
-              </Menu.Item>
+              {canWrite && (
+                <Menu.Item value="archive" disabled={updateStatus.isPending} onSelect={toggleArchive} data-testid="project-menu-archive">
+                  {archived ? <Undo /> : <Archive />}
+                  <Box>
+                    <Text>{t(archived ? 'projects.menu.unarchive' : 'projects.menu.archive')}</Text>
+                    <Text textStyle="body-sm" color="fg.muted">
+                      {t(archived ? 'projects.menu.unarchiveHint' : 'projects.menu.archiveHint')}
+                    </Text>
+                  </Box>
+                </Menu.Item>
+              )}
+              {canDelete && (
+                <Menu.Item value="trash" onSelect={() => setConfirming(true)} data-testid="project-menu-trash">
+                  <Trash />
+                  <Box>
+                    <Text>{t('projects.menu.trash')}</Text>
+                    <Text textStyle="body-sm" color="fg.muted">
+                      {t('projects.menu.trashHint')}
+                    </Text>
+                  </Box>
+                </Menu.Item>
+              )}
             </Menu.Content>
           </Menu.Positioner>
         </Portal>

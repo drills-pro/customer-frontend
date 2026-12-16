@@ -10,7 +10,7 @@ import { projectsRoute } from '@/modules/projects';
 import { trainingRoutes } from '@/modules/training';
 import { overviewRoute } from '@/modules/onboarding';
 import { trashRoute } from '@/modules/trash';
-import { apiKeysRoute, appRoute, homeRoute, newRoute, settingsRoute, workspaceRoute } from '@/modules/workspaces';
+import { apiKeysRoute, appRoute, billingRoute, homeRoute, newRoute, settingsRoute, workspaceRoute } from '@/modules/workspaces';
 import { rootRoute } from '@/root-route';
 import { showcaseHomeRoute, showcasePageRoute, showcaseRoute } from '@/showcase/routes';
 
@@ -29,6 +29,7 @@ const routeTree = rootRoute.addChildren([
       trashRoute,
       settingsRoute,
       apiKeysRoute,
+      billingRoute,
     ]),
     showcaseRoute.addChildren([showcaseHomeRoute, showcasePageRoute]),
   ]),

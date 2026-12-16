@@ -1,7 +1,7 @@
 import { Fragment, useState, type ComponentType, type ReactNode } from 'react';
 import { Box, Breadcrumb, CloseButton, Drawer, Flex, HStack, IconButton, Portal, Stack } from '@chakra-ui/react';
 import { Link, useMatches } from '@tanstack/react-router';
-import { Briefcase, Key, Layout, Menu, SettingsCog, Trash, Users } from 'pixelarticons/react';
+import { Briefcase, CreditCard, Key, Layout, Menu, SettingsCog, Trash, Users } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
 import { AppIcon, Wordmark } from '@/brand/Bit';
 import { LanguageSwitcher } from '@/components/language-switcher';
@@ -10,6 +10,7 @@ import { tourTarget, TourTarget } from '@/shared/tour';
 import { TourHost } from '@/shared/ui/Tour';
 import { UserMenu } from './UserMenu';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
+import { BillingBanner } from './BillingBanner';
 
 /** The nav items a tour can point at, by item id. */
 const NAV_TOUR_TARGETS: Partial<Record<string, TourTarget>> = { projects: TourTarget.NavProjects };
@@ -19,6 +20,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { slug } = useWorkspace();
   const canManage = useCan('tenant.member.manage');
   const canManageKeys = useCan('tenant.admin');
+  const canManageBilling = useCan('billing.manage');
   const items = [
     { id: 'overview', to: '/w/$slug', label: t('nav.overview'), icon: <Layout width={20} height={20} />, exact: true },
     { id: 'projects', to: '/w/$slug/projects', label: t('projects.title'), icon: <Briefcase width={20} height={20} />, exact: false },
@@ -27,6 +29,9 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       : []),
     ...(canManageKeys
       ? [{ id: 'api-keys', to: '/w/$slug/api-keys', label: t('apiKeys.title'), icon: <Key width={20} height={20} />, exact: false }]
+      : []),
+    ...(canManageBilling
+      ? [{ id: 'billing', to: '/w/$slug/billing', label: t('billing.title'), icon: <CreditCard width={20} height={20} />, exact: false }]
       : []),
     { id: 'trash', to: '/w/$slug/trash', label: t('nav.trash'), icon: <Trash width={20} height={20} />, exact: false },
     { id: 'settings', to: '/w/$slug/settings', label: t('shell.settings'), icon: <SettingsCog width={20} height={20} />, exact: false },
@@ -177,6 +182,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <UserMenu />
           </HStack>
         </Flex>
+        <BillingBanner />
         <Box as="main" flex="1" minW="0" px={{ base: '4', md: '6' }} py="8" maxW="7xl" w="full" mx="auto">
           {children}
         </Box>

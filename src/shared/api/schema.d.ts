@@ -895,6 +895,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/billing': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Billing */
+    get: operations['get_billing_v1_billing_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/billing/checkout': {
     parameters: {
       query?: never;
@@ -2471,6 +2488,50 @@ export interface components {
      * @enum {string}
      */
     Augmentation: 'none' | 'flip_crop' | 'flip';
+    /**
+     * BillableMeter
+     * @description Mirrors the billing_meter_ledger.meter CHECK.
+     * @enum {string}
+     */
+    BillableMeter: 'train_gpu_seconds' | 'storage_gb_days' | 'inference_cu_seconds' | 'predictions';
+    /** BillingMeterSummary */
+    BillingMeterSummary: {
+      /** Estimated Usd */
+      estimated_usd: string;
+      meter: components['schemas']['BillableMeter'];
+      /** Quantity */
+      quantity: string;
+      /** Reported */
+      reported: boolean;
+    };
+    /** BillingSummary */
+    BillingSummary: {
+      /** Active Members */
+      active_members: number;
+      /** Estimated Total Usd */
+      estimated_total_usd: string;
+      /** Gpu Minutes Remaining */
+      gpu_minutes_remaining: string | null;
+      /** Included Gpu Minutes */
+      included_gpu_minutes: number;
+      /** Meters */
+      meters: components['schemas']['BillingMeterSummary'][];
+      /**
+       * Period Start
+       * Format: date
+       */
+      period_start: string;
+      plan_tier: components['schemas']['PlanTier'];
+      /** Platform Fee Usd */
+      platform_fee_usd: string;
+      state: components['schemas']['BillingSummaryState'];
+    };
+    /**
+     * BillingSummaryState
+     * @description States the customer billing summary shows; free_exhausted is derived from the month's GPU usage.
+     * @enum {string}
+     */
+    BillingSummaryState: 'free' | 'free_exhausted' | 'active' | 'past_due';
     /** Body_create_tenant_project_v1_admin_tenants__tenant_id__projects_post */
     Body_create_tenant_project_v1_admin_tenants__tenant_id__projects_post: {
       /** Name */
@@ -6882,6 +6943,38 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_billing_v1_billing_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        'x-tenant-id'?: string | null;
+        'x-user-id'?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BillingSummary'];
+        };
       };
       /** @description Validation Error */
       422: {

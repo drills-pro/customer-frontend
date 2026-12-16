@@ -1460,5 +1460,43 @@
   "noAccess": {
     "title": "You do not have access to this page",
     "body": "Your role does not include this action. Ask a workspace owner or admin if you need it."
+  },
+  "billing": {
+    "title": "Usage and billing",
+    "subtitle": "This month's usage and test-mode cost estimates.",
+    "plan": "Plan",
+    "planNames": {
+      "free": "Free",
+      "pro": "Pro",
+      "enterprise": "Enterprise",
+      "internal": "Internal"
+    },
+    "state": {
+      "free": "Free",
+      "free_exhausted": "Free allowance used",
+      "active": "Active",
+      "past_due": "Payment past due"
+    },
+    "activeMembers": "Active members",
+    "platformFee": "Platform fee",
+    "gpuRemaining": "{{remaining}} of {{included}} GPU minutes left this month",
+    "gpuIncluded": "This plan has no included GPU allowance.",
+    "meters": "Usage this month",
+    "meter": {
+      "train_gpu_seconds": "Training GPU seconds",
+      "storage_gb_days": "Storage GB-days",
+      "inference_cu_seconds": "Inference compute units",
+      "predictions": "Successful predictions"
+    },
+    "quantity": "Quantity",
+    "reported": "Included in bill",
+    "recorded": "Recorded only",
+    "total": "Estimated total",
+    "testModeNote": "Estimates use test prices. Only training GPU usage is billed at launch; other meters are recorded for later.",
+    "upgrade": "Upgrade to Pro",
+    "manage": "Manage billing",
+    "pastDueBanner": "Your last payment did not go through. Update your payment details to avoid interruption.",
+    "openBilling": "View billing",
+    "loading": "Loading usage"
   }
 }

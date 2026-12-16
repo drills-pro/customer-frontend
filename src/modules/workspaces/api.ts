@@ -187,3 +187,27 @@ export function useRevokeApiKey(id: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: apiKeysKey(id) }),
   });
 }
+
+export type BillingSummary = Schemas['BillingSummary'];
+export type BillingMeterSummary = Schemas['BillingMeterSummary'];
+const billingSummaryKey = (id: string) => ['workspace', id, 'billing'] as const;
+export const billingSummaryQuery = (id: string) =>
+  queryOptions({ queryKey: billingSummaryKey(id), queryFn: () => unwrap(client.GET('/v1/billing')) });
+
+export function useStartCheckout() {
+  return useMutation({
+    mutationFn: async () => {
+      const session = await unwrap(client.POST('/v1/billing/checkout'));
+      window.location.assign(session.url);
+    },
+  });
+}
+
+export function useOpenPortal() {
+  return useMutation({
+    mutationFn: async () => {
+      const session = await unwrap(client.POST('/v1/billing/portal'));
+      window.location.assign(session.url);
+    },
+  });
+}

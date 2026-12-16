@@ -11,6 +11,7 @@ import { meQuery, useMe } from '@/modules/workspaces/api';
 import { AppShell } from '@/modules/workspaces/components/AppShell';
 import { useWorkspace, WorkspaceProvider } from '@/modules/workspaces/context';
 import { ApiKeysPage } from '@/modules/workspaces/pages/ApiKeysPage';
+import { BillingPage } from '@/modules/workspaces/pages/BillingPage';
 import { NewWorkspacePage } from '@/modules/workspaces/pages/NewWorkspacePage';
 import { RestorePage } from '@/modules/workspaces/pages/RestorePage';
 import { SettingsPage } from '@/modules/workspaces/pages/SettingsPage';
@@ -117,4 +118,10 @@ export const settingsRoute = createRoute({
   path: 'settings',
   staticData: { crumb: textCrumb('shell.settings') },
   component: SettingsPage,
+});
+export const billingRoute = createRoute({
+  getParentRoute: () => workspaceRoute,
+  path: 'billing',
+  staticData: { crumb: textCrumb('billing.title') },
+  component: BillingPage,
 });

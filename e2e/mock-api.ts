@@ -208,6 +208,24 @@ export interface ApiKeyRec {
   secret: string;
 }
 
+export interface BillingMeterRec {
+  meter: 'train_gpu_seconds' | 'storage_gb_days' | 'inference_cu_seconds' | 'predictions';
+  quantity: string;
+  estimated_usd: string;
+  reported: boolean;
+}
+export interface BillingRec {
+  plan_tier: string;
+  state: 'free' | 'free_exhausted' | 'active' | 'past_due';
+  period_start: string;
+  active_members: number;
+  platform_fee_usd: string;
+  included_gpu_minutes: number;
+  gpu_minutes_remaining: string | null;
+  meters: BillingMeterRec[];
+  estimated_total_usd: string;
+}
+
 export interface ApiState {
   emailVerified: boolean;
   /** Writes answer 428 consent_required until POST /v1/consents accepts the current documents. */
@@ -284,6 +302,11 @@ export interface ApiState {
   uploads: string[];
   /** The next this many uploads fail at the network. */
   failUploads: number;
+  /** The billing summary GET /v1/billing answers for owners and admins. */
+  billing: BillingRec;
+  /** Checkout and portal sessions opened through the fake backend. */
+  checkoutCalls: number;
+  portalCalls: number;
 }
 
 const workspace = (id: string, name: string, slug: string, role: Role): Workspace => ({
@@ -352,6 +375,24 @@ export const newState = (): ApiState => ({
   created: [],
   uploads: [],
   failUploads: 0,
+  billing: {
+    plan_tier: 'free',
+    state: 'free',
+    period_start: '2026-12-01',
+    active_members: 2,
+    platform_fee_usd: '0',
+    included_gpu_minutes: 100,
+    gpu_minutes_remaining: '90',
+    meters: [
+      { meter: 'train_gpu_seconds', quantity: '600', estimated_usd: '0.600', reported: true },
+      { meter: 'storage_gb_days', quantity: '10', estimated_usd: '0.007', reported: false },
+      { meter: 'inference_cu_seconds', quantity: '5000', estimated_usd: '0.100', reported: false },
+      { meter: 'predictions', quantity: '123', estimated_usd: '0.0123', reported: false },
+    ],
+    estimated_total_usd: '0.7193',
+  },
+  checkoutCalls: 0,
+  portalCalls: 0,
 });
 
 const NOW = '2026-10-20T10:00:00Z';
@@ -681,6 +722,23 @@ export async function installApi(page: Page, state: ApiState) {
         w.status = 'active';
       }
       return json(route, 200, w);
+    }
+    if (path === '/v1/billing' && method === 'GET') {
+      const current = state.workspaces.find((w) => w.id === req.headers()['x-tenant-id']);
+      if (!current || current.role === 'member') return problem(route, 403, 'forbidden');
+      return json(route, 200, state.billing);
+    }
+    if (path === '/v1/billing/checkout' && method === 'POST') {
+      const current = state.workspaces.find((w) => w.id === req.headers()['x-tenant-id']);
+      if (!current || current.role === 'member') return problem(route, 403, 'forbidden');
+      state.checkoutCalls += 1;
+      return json(route, 200, { url: 'https://billing.test/checkout' });
+    }
+    if (path === '/v1/billing/portal' && method === 'POST') {
+      const current = state.workspaces.find((w) => w.id === req.headers()['x-tenant-id']);
+      if (!current || current.role === 'member') return problem(route, 403, 'forbidden');
+      state.portalCalls += 1;
+      return json(route, 200, { url: 'https://billing.test/portal' });
     }
     if (path === '/v1/api-keys' || path.startsWith('/v1/api-keys/')) return apiKeyRoutes(route, state, method, path, body);
     if (/^\/v1\/tenants\/[^/:]+\/ownership-offer(:accept)?$/.test(path)) return offerRoutes(route, state, method, path, body);

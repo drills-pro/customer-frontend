@@ -226,6 +226,16 @@ export interface BillingRec {
   estimated_total_usd: string;
 }
 
+export interface AuditRec {
+  id: string;
+  project_id: string | null;
+  actor: string;
+  action: string;
+  entity_type: string;
+  entity_id: string;
+  created_at: string;
+}
+
 export interface ApiState {
   emailVerified: boolean;
   /** Writes answer 428 consent_required until POST /v1/consents accepts the current documents. */
@@ -304,6 +314,10 @@ export interface ApiState {
   failUploads: number;
   /** The billing summary GET /v1/billing answers for owners and admins. */
   billing: BillingRec;
+  /** Audit-log entries, newest first. */
+  audit: AuditRec[];
+  /** The audit-log read answers 500. */
+  failAudit: boolean;
   /** Checkout and portal sessions opened through the fake backend. */
   checkoutCalls: number;
   portalCalls: number;
@@ -375,6 +389,36 @@ export const newState = (): ApiState => ({
   created: [],
   uploads: [],
   failUploads: 0,
+  audit: [
+    {
+      id: 'audit-3',
+      project_id: null,
+      actor: 'me',
+      action: 'invite',
+      entity_type: 'tenant_invitation',
+      entity_id: 'invite-1',
+      created_at: '2026-10-19T10:00:00Z',
+    },
+    {
+      id: 'audit-2',
+      project_id: PROJECT,
+      actor: 'system',
+      action: 'import_committed',
+      entity_type: 'dataset_import',
+      entity_id: 'import-1',
+      created_at: '2026-10-18T10:00:00Z',
+    },
+    {
+      id: 'audit-1',
+      project_id: PROJECT,
+      actor: 'me',
+      action: 'create',
+      entity_type: 'project',
+      entity_id: PROJECT,
+      created_at: '2026-10-17T10:00:00Z',
+    },
+  ],
+  failAudit: false,
   billing: {
     plan_tier: 'free',
     state: 'free',
@@ -722,6 +766,13 @@ export async function installApi(page: Page, state: ApiState) {
         w.status = 'active';
       }
       return json(route, 200, w);
+    }
+    if ((m = path.match(/^\/v1\/tenants\/([^/:]+)\/audit-log$/)) && method === 'GET') {
+      const current = find(m[1]);
+      if (!current) return json(route, 404, { code: 'not_found' });
+      if (current.role === 'member') return problem(route, 403, 'forbidden');
+      if (state.failAudit) return problem(route, 500, 'internal_error');
+      return json(route, 200, paginate(state.audit, req.url(), state.pageSize));
     }
     if (path === '/v1/billing' && method === 'GET') {
       const current = state.workspaces.find((w) => w.id === req.headers()['x-tenant-id']);

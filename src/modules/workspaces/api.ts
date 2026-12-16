@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { ApiError, client, unwrap, type Schemas } from '@/shared/api/client';
 import { IDEMPOTENCY_HEADER } from '@/shared/api/idempotency';
+import { usePagedList } from '@/shared/api/paged';
 import type { ConsentAccept } from '@/shared/api/legal';
 import { meKey } from '@/shared/api/keys';
 
@@ -210,4 +211,18 @@ export function useOpenPortal() {
       window.location.assign(session.url);
     },
   });
+}
+
+export type TenantAuditEntry = Schemas['TenantAuditEntry'];
+const auditLogKey = (id: string) => ['workspace', id, 'audit'] as const;
+
+export function useAuditLog(id: string) {
+  const paged = usePagedList(auditLogKey(id), (pageToken) =>
+    unwrap(
+      client.GET('/v1/tenants/{tenant_id}/audit-log', {
+        params: { path: { tenant_id: id }, query: { page_token: pageToken } },
+      }),
+    ),
+  );
+  return { ...paged, entries: paged.items ?? [] };
 }

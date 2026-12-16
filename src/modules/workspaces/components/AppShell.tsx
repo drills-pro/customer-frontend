@@ -1,7 +1,7 @@
 import { Fragment, useState, type ComponentType, type ReactNode } from 'react';
 import { Box, Breadcrumb, CloseButton, Drawer, Flex, HStack, IconButton, Portal, Stack } from '@chakra-ui/react';
 import { Link, useMatches } from '@tanstack/react-router';
-import { Briefcase, CreditCard, Key, Layout, Menu, SettingsCog, Trash, Users } from 'pixelarticons/react';
+import { Briefcase, Clipboard, CreditCard, Key, Layout, Menu, SettingsCog, Trash, Users } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
 import { AppIcon, Wordmark } from '@/brand/Bit';
 import { LanguageSwitcher } from '@/components/language-switcher';
@@ -21,6 +21,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const canManage = useCan('tenant.member.manage');
   const canManageKeys = useCan('tenant.admin');
   const canManageBilling = useCan('billing.manage');
+  const canReadAudit = useCan('tenant.audit.read');
   const items = [
     { id: 'overview', to: '/w/$slug', label: t('nav.overview'), icon: <Layout width={20} height={20} />, exact: true },
     { id: 'projects', to: '/w/$slug/projects', label: t('projects.title'), icon: <Briefcase width={20} height={20} />, exact: false },
@@ -32,6 +33,9 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       : []),
     ...(canManageBilling
       ? [{ id: 'billing', to: '/w/$slug/billing', label: t('billing.title'), icon: <CreditCard width={20} height={20} />, exact: false }]
+      : []),
+    ...(canReadAudit
+      ? [{ id: 'audit', to: '/w/$slug/audit', label: t('audit.title'), icon: <Clipboard width={20} height={20} />, exact: false }]
       : []),
     { id: 'trash', to: '/w/$slug/trash', label: t('nav.trash'), icon: <Trash width={20} height={20} />, exact: false },
     { id: 'settings', to: '/w/$slug/settings', label: t('shell.settings'), icon: <SettingsCog width={20} height={20} />, exact: false },

@@ -7,6 +7,25 @@ export const ACME_SLUG = 'acme-vision';
 export const SIDE_SLUG = 'side-project';
 export const PROJECT = 'cccccccc-0000-4000-8000-000000000003';
 export const UPLOAD_HOST = 'http://storage.e2e.test';
+export const LEGAL_VERSION = '2026-12-16';
+export const LEGAL_DOCUMENTS = [
+  {
+    id: 'eeeeeeee-0000-4000-8000-000000000001',
+    kind: 'terms',
+    version: LEGAL_VERSION,
+    effective_at: '2026-12-16T00:00:00Z',
+    url: '/legal/terms',
+    sha256: null,
+  },
+  {
+    id: 'eeeeeeee-0000-4000-8000-000000000002',
+    kind: 'privacy',
+    version: LEGAL_VERSION,
+    effective_at: '2026-12-16T00:00:00Z',
+    url: '/legal/privacy',
+    sha256: null,
+  },
+] as const;
 
 export type Role = 'owner' | 'admin' | 'member';
 export interface Workspace {
@@ -190,6 +209,10 @@ export interface ApiKeyRec {
 
 export interface ApiState {
   emailVerified: boolean;
+  /** Writes answer 428 consent_required until POST /v1/consents accepts the current documents. */
+  requireConsent: boolean;
+  /** Accepted legal document versions recorded per workspace id, in order. */
+  tenantConsents: Record<string, { kind: string; version: string }[]>;
   /** How many verification mails were asked for (POST /v1/me/email-verification). */
   verificationMails: number;
   workspaces: Workspace[];
@@ -275,6 +298,8 @@ const workspace = (id: string, name: string, slug: string, role: Role): Workspac
 
 export const newState = (): ApiState => ({
   emailVerified: true,
+  requireConsent: false,
+  tenantConsents: {},
   verificationMails: 0,
   workspaces: [workspace(ACME, 'Acme Vision', ACME_SLUG, 'owner'), workspace(SIDE, 'Side Project', SIDE_SLUG, 'member')],
   members: [{ user_sub: 'me', role: 'owner', created_at: '2026-10-01T00:00:00Z', email: 'dev@example.com', display_name: 'Dev User' }],
@@ -580,12 +605,24 @@ export async function installApi(page: Page, state: ApiState) {
     const req = route.request();
     const method = req.method();
     if (method === 'OPTIONS') return json(route, 204);
-    if (!req.headers()['authorization']) return json(route, 401, { code: 'unauthorized' });
 
     const path = new URL(req.url()).pathname;
-    const body = (req.postDataJSON() ?? {}) as Record<string, string>;
+    if (path === '/v1/legal/documents' && method === 'GET') return json(route, 200, LEGAL_DOCUMENTS);
+    if (!req.headers()['authorization']) return json(route, 401, { code: 'unauthorized' });
+
+    const parsed = req.postDataJSON() as Record<string, unknown> | null;
+    const body = (parsed ?? {}) as Record<string, string>;
     const find = (id: string) => state.workspaces.find((w) => w.id === id);
     let m: RegExpMatchArray | null;
+
+    if (path === '/v1/consents' && method === 'POST') {
+      const documents = Array.isArray(parsed?.documents) ? (parsed.documents as { kind: string; version: string }[]) : [];
+      const tenant = req.headers()['x-tenant-id'];
+      if (tenant) state.tenantConsents[tenant] = [...(state.tenantConsents[tenant] ?? []), ...documents];
+      state.requireConsent = false;
+      return json(route, 204);
+    }
+    if (state.requireConsent && method !== 'GET' && method !== 'HEAD') return problem(route, 428, 'consent_required');
 
     if (path === '/v1/me') {
       return json(route, 200, {
@@ -618,8 +655,12 @@ export async function installApi(page: Page, state: ApiState) {
       return json(route, 200, { slug, available: !state.workspaces.some((w) => w.slug === slug) });
     }
     if (path === '/v1/tenants' && method === 'POST') {
+      const consents = Array.isArray(parsed?.consents) ? (parsed.consents as { kind: string; version: string }[]) : [];
+      const current = LEGAL_DOCUMENTS.every((d) => consents.some((c) => c.kind === d.kind && c.version === d.version));
+      if (!current) return json(route, 422, { code: 'validation_error' });
       const w = workspace(crypto.randomUUID(), body.name, handleFor(body.name, state), 'owner');
       state.workspaces.push(w);
+      state.tenantConsents[w.id] = consents;
       return json(route, 201, { id: w.id, name: w.name, slug: w.slug, role: w.role });
     }
     if ((m = path.match(/^\/v1\/tenants\/([^/:]+)$/))) {

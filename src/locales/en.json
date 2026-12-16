@@ -97,9 +97,24 @@
       "unverified": "Your email is not verified yet. Verify it, then sign in again.",
       "conflict": "This handle is taken, or an earlier attempt is still running. Go back and change the handle, or try again.",
       "rateLimited": "Too many attempts. Wait a minute and try again.",
+      "consent": "Please accept the current terms and privacy policy to continue.",
       "generic": "Something went wrong on our side. Please try again."
     },
     "label": "Create a workspace"
+  },
+  "legal": {
+    "documents": {
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy"
+    },
+    "version": "Version {{version}}",
+    "open": "Read document",
+    "accept": "I accept the {{document}}",
+    "consentRequired": {
+      "title": "Updated terms need your acceptance",
+      "body": "Before you continue, review and accept the current versions of our Terms of Service and Privacy Policy.",
+      "confirm": "Accept and continue"
+    }
   },
   "splash": {
     "label": "Loading drills.pro"

@@ -3,6 +3,7 @@ import { Skeleton } from '@chakra-ui/react';
 import { createRoute, notFound, Outlet, redirect, useParams } from '@tanstack/react-router';
 import { rootRoute } from '@/root-route';
 import { getToken } from '@/shared/auth/manager';
+import { legalDocumentsQuery } from '@/shared/api/legal';
 import { textCrumb } from '@/shared/ui/crumbs';
 import { NotFound } from '@/shared/ui/NotFound';
 import { Splash } from '@/shared/ui/Splash';
@@ -47,7 +48,12 @@ export const homeRoute = createRoute({
   },
 });
 
-export const newRoute = createRoute({ getParentRoute: () => appRoute, path: 'new', component: NewWorkspacePage });
+export const newRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: 'new',
+  loader: ({ context }) => context.queryClient.ensureQueryData(legalDocumentsQuery),
+  component: NewWorkspacePage,
+});
 
 function WorkspaceLayout() {
   const { slug } = useParams({ from: '/app/w/$slug' });

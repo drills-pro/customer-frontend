@@ -1,11 +1,13 @@
 import { queryOptions, useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { ApiError, client, unwrap, type Schemas } from '@/shared/api/client';
 import { IDEMPOTENCY_HEADER } from '@/shared/api/idempotency';
+import type { ConsentAccept } from '@/shared/api/legal';
+import { meKey } from '@/shared/api/keys';
 
 export type Me = Schemas['Me'];
 export type WorkspaceSummary = Schemas['TenantSummary'];
 
-export const meKey = ['me'] as const;
+export { meKey };
 export const meQuery = queryOptions({ queryKey: meKey, queryFn: () => unwrap(client.GET('/v1/me')) });
 
 /** The signed-in user and their workspaces. Routes under the app layout have loaded it already. */
@@ -44,8 +46,8 @@ export function useCreateWorkspace() {
   const refresh = useRefresh();
   return useMutation({
     // The name is all the user gives: the server makes the handle from it, and adds an ending when the handle is taken.
-    mutationFn: ({ name, key }: { name: string; key: string }) =>
-      unwrap(client.POST('/v1/tenants', { params: { header: { [IDEMPOTENCY_HEADER]: key } }, body: { name } })),
+    mutationFn: ({ name, key, consents }: { name: string; key: string; consents: ConsentAccept[] }) =>
+      unwrap(client.POST('/v1/tenants', { params: { header: { [IDEMPOTENCY_HEADER]: key } }, body: { name, consents } })),
     onSuccess: refresh,
   });
 }

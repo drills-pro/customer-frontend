@@ -24,13 +24,43 @@ export const setApiTenant = (id?: string) => {
   tenantId = id;
 };
 
+const CONSENT_REQUIRED = 'consent_required'; // core-api ProblemCode.CONSENT_REQUIRED
+const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+type ConsentRequiredHandler = () => Promise<boolean>;
+
+/** The mounted dialog that asks the person to accept updated legal documents; it resolves true once they do. */
+let onConsentRequired: ConsentRequiredHandler | undefined;
+export const setConsentRequiredHandler = (handler?: ConsentRequiredHandler) => {
+  onConsentRequired = handler;
+};
+
+/** The untouched copy of each write's request, kept so a 428 can be retried once after consent is accepted. */
+const retryable = new WeakMap<Request, Request>();
+
+const isConsentPath = (url: string) => new URL(url).pathname.endsWith('/v1/consents');
+
 export const client = createClient<paths>({ baseUrl: cfg.apiUrl });
 client.use({
   async onRequest({ request }) {
     const token = await getToken();
     if (token) request.headers.set('Authorization', `Bearer ${token}`);
     if (tenantId) request.headers.set(TENANT_HEADER, tenantId);
+    if (MUTATING.has(request.method.toUpperCase()) && !isConsentPath(request.url)) retryable.set(request, request.clone());
     return request;
+  },
+  async onResponse({ request, response }) {
+    const retry = retryable.get(request);
+    if (!retry || response.status !== 428) return;
+    let code: string | undefined;
+    try {
+      code = ((await response.clone().json()) as { code?: string }).code;
+    } catch {
+      return;
+    }
+    if (code !== CONSENT_REQUIRED || !onConsentRequired) return;
+    const accepted = await onConsentRequired();
+    if (!accepted) return;
+    return fetch(retry);
   },
 });
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Button, Card, Center, Field, Heading, HStack, Input, Stack, Steps } from '@chakra-ui/react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import { Check } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
 import { toaster } from '@/components/toaster';
@@ -9,6 +9,8 @@ import { sendVerificationEmail, useCreateWorkspace, useEmailVerified, useMe } fr
 import { ApiError } from '@/shared/api/client';
 import { errorKey } from '@/shared/api/errors';
 import { newIdempotencyKey } from '@/shared/api/idempotency';
+import { CONSENT_VERSION_NOT_CURRENT, legalDocumentsQuery, type LegalDocumentKind } from '@/shared/api/legal';
+import { LegalConsentList } from '@/shared/ui/LegalConsent';
 import { Bit } from '@/brand/Bit';
 import { useAuth } from '@/modules/auth';
 
@@ -60,24 +62,32 @@ export function NewWorkspacePage() {
   const verify = useEmailVerification(step === VERIFY);
   // One key per attempt: a double click or a retry replays the first answer instead of making a second workspace.
   const key = useRef(newIdempotencyKey());
+  const legal = useSuspenseQuery(legalDocumentsQuery).data;
   const [name, setName] = useState('');
+  const [accepted, setAccepted] = useState<Partial<Record<LegalDocumentKind, boolean>>>({});
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const trimmed = name.trim();
-  const detailsOk = trimmed.length > 0;
+  const acceptedAll = legal.length > 0 && legal.every((d) => accepted[d.kind] === true);
+  const detailsOk = trimmed.length > 0 && acceptedAll;
 
   async function submit() {
     setError(null);
     setChecking(true);
     try {
-      const made = await create.mutateAsync({ name: trimmed, key: key.current });
+      const made = await create.mutateAsync({
+        name: trimmed,
+        key: key.current,
+        consents: legal.map((d) => ({ kind: d.kind, version: d.version })),
+      });
       toaster.create({ type: 'success', title: t('workspace.done.title', { name: made.name }) });
       void navigate({ to: '/w/$slug', params: { slug: made.slug } });
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) return; // the query client already sent the user to sign in
       key.current = newIdempotencyKey(); // a refused attempt is over: the next click is a new one
-      setError(t(e instanceof ApiError && e.status === 409 ? 'workspace.error.conflict' : errorKey(e)));
+      const consentStale = e instanceof ApiError && e.code === CONSENT_VERSION_NOT_CURRENT;
+      setError(t(e instanceof ApiError && e.status === 409 && !consentStale ? 'workspace.error.conflict' : errorKey(e)));
     } finally {
       setChecking(false);
     }
@@ -151,6 +161,12 @@ export function NewWorkspacePage() {
                 <Input data-testid="wizard-name" value={name} maxLength={NAME_MAX} onChange={(e) => setName(e.target.value)} />
                 <Field.HelperText>{t('workspace.details.nameHelp')}</Field.HelperText>
               </Field.Root>
+              <LegalConsentList
+                documents={legal}
+                accepted={accepted}
+                onToggle={(kind, ok) => setAccepted((prev) => ({ ...prev, [kind]: ok }))}
+                testIdPrefix="wizard"
+              />
               {error && (
                 <Alert.Root status="error" colorPalette="danger">
                   <Alert.Indicator />

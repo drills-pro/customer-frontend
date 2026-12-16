@@ -7,6 +7,7 @@ import { RouterProvider } from '@tanstack/react-router';
 import i18next, { ready } from '@/i18n';
 import { AuthProvider } from '@/modules/auth';
 import { PreviewThemeProvider } from '@/showcase/preview-theme';
+import { ConsentRequiredDialog } from '@/shared/ui/ConsentRequiredDialog';
 import { queryClient, router } from '@/router';
 
 function Root() {
@@ -17,6 +18,7 @@ function Root() {
         <AuthProvider>
           <QueryClientProvider client={queryClient}>
             <RouterProvider router={router} />
+            <ConsentRequiredDialog />
           </QueryClientProvider>
         </AuthProvider>
       </LocaleProvider>

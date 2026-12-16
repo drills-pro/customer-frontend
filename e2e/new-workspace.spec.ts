@@ -1,17 +1,31 @@
 import { test, expect } from './fixtures';
+import { LEGAL_VERSION } from './mock-api';
 
 test('the wizard creates a workspace and opens it', async ({ page, api }) => {
   api.workspaces = [];
   await page.goto('/new');
   await expect(page.getByTestId('wizard-step')).toHaveAttribute('data-step', 'details');
+  await expect(page.getByTestId('wizard-document-terms')).toHaveAttribute('data-version', LEGAL_VERSION);
+  await expect(page.getByTestId('wizard-document-privacy')).toHaveAttribute('data-version', LEGAL_VERSION);
+  await expect(page.getByTestId('wizard-link-terms')).toHaveAttribute('href', '/legal/terms');
+  await expect(page.getByTestId('wizard-link-privacy')).toHaveAttribute('href', '/legal/privacy');
   await expect(page.getByTestId('wizard-create')).toBeDisabled();
 
   await page.getByTestId('wizard-name').fill('My Team');
+  await expect(page.getByTestId('wizard-create')).toBeDisabled();
+  await page.getByTestId('wizard-accept-terms').click();
+  await expect(page.getByTestId('wizard-create')).toBeDisabled();
+  await page.getByTestId('wizard-accept-privacy').click();
+  await expect(page.getByTestId('wizard-create')).toBeEnabled();
   await page.getByTestId('wizard-create').click();
 
   // One step: the name is all it takes; the handle is made from it, and the workspace opens.
   await expect.poll(() => api.workspaces.length).toBe(1);
   expect(api.workspaces[0].slug).toBe('my-team');
+  expect(api.tenantConsents[api.workspaces[0].id]).toEqual([
+    { kind: 'terms', version: LEGAL_VERSION },
+    { kind: 'privacy', version: LEGAL_VERSION },
+  ]);
   await expect(page).toHaveURL('/w/my-team');
 });
 
@@ -19,6 +33,8 @@ test('a taken handle gets a short ending instead of an error', async ({ page, ap
   const taken = api.workspaces[0];
   await page.goto('/new');
   await page.getByTestId('wizard-name').fill(taken.name);
+  await page.getByTestId('wizard-accept-terms').click();
+  await page.getByTestId('wizard-accept-privacy').click();
   const before = api.workspaces.length;
   await page.getByTestId('wizard-create').click();
 

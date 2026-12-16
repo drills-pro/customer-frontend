@@ -2,7 +2,7 @@
 
 Customer SPA for drills.pro (React 19, Vite, Chakra UI v3, TanStack Router with code-based routes, TanStack Query). Talks
 straight to `core-backend` (`../core-backend`, FastAPI, CORS `*`, Bearer auth) at `VITE_API_URL` (default api.drills.pro) and
-signs in through Zitadel; deployed by Flux from `../k8s` (`apps/frontend-user`). A plain SPA: no BFF, no TanStack Start.
+signs in through Zitadel; deployed by Flux from `../k8s` (`apps/frontend-user`). A plain SPA: no BFF, no TanStack Start. Design docs are in `../planning/` (index in `../planning/README.md`; `STATUS.md` current state, `design/`, `decisions/13-decisions.md`, `plans/`).
 
 ## Commands
 
@@ -37,7 +37,7 @@ For anything the specs do not cover, verify UI in a browser. Check size, spacing
 
 Feature modules under `src/modules/`, shared plumbing under `src/shared/`. Import across folders with the `@/` alias (`@/shared/ui/Splash`); `../` imports
 are banned (`pnpm lint:project`), `./x` stays for the same folder. Dependencies point one way: `shared` imports no module; `auth` imports shared only;
-`workspaces` imports auth and shared; `members` may import workspaces, auth and shared; `projects` may also import members (the team card reads the member list); `datasets` may also import projects (its routes hang under the project route); `models` and `deployments` may each import projects, workspaces, auth and shared; `training` may import models, deployments, datasets, projects, workspaces, auth and shared (not members), and nothing but the router imports it; `trash` may import projects, datasets, workspaces, auth and shared, and nothing but the router imports it; `onboarding` may import projects, workspaces, auth and shared, and nothing but the router imports it. `src/router.tsx`, `src/root-route.tsx` and `src/main.tsx` may import
+`workspaces` imports auth and shared; `members` may import workspaces, auth and shared; `projects` may also import members (the team card reads the member list); `datasets` may also import projects (its routes hang under the project route); `deployments` may import projects, workspaces, auth and shared; `training` may import deployments, datasets, projects, workspaces, auth and shared (not members), and nothing but the router imports it; `trash` may import projects, workspaces, auth and shared, and nothing but the router imports it; `onboarding` may import projects, workspaces, auth and shared, and nothing but the router imports it. `src/router.tsx`, `src/root-route.tsx` and `src/main.tsx` may import
 any module. Another module is imported only through its `index.ts` (`@/modules/workspaces`), never by deep path; inside its own module a file may use deep
 `@/modules/<name>/...` paths.
 
@@ -51,7 +51,7 @@ any module. Another module is imported only through its `index.ts` (`@/modules/w
   (`useImport` polls while the status is moving, `useSubmitImport` is the create, upload and start flow behind the new-import page), `import-form.ts` (validation and the create body), `errors.ts` (problem code to locale key), `routes.tsx`
   (`/w/$slug/projects/$projectId/datasets` and its dataset, new-import, import and version pages), `pages/`, `components/`. The file goes to storage
   through `src/shared/api/upload.ts`, not the API.
-- `src/modules/trash/`: `routes.tsx` (`/w/$slug/trash`), `pages/TrashPage.tsx` (deleted projects and datasets with their restore date, and Restore; reads are `useTrashedProjects` and `useTrashedDatasets`). Deleting a project or dataset moves it here (`DELETE`, then `:restore`); archiving a project only hides it.
+- `src/modules/trash/`: `routes.tsx` (`/w/$slug/trash`), `pages/TrashPage.tsx` (deleted projects with their restore date and Restore; reads `useTrashedProjects`). Deleting a project moves it here (`DELETE`, then `:restore`); archiving a project only hides it.
 - `src/modules/onboarding/`: the workspace home (`/w/$slug`, `routes.tsx`, `pages/WorkspaceHomePage.tsx`): the workspace `OverviewPage` with the Getting started checklist
   (`components/GettingStartedCard.tsx`) under its heading. `progress.ts` ticks the steps (workspace, project, data, train, deploy) from what exists, following one project
   (`focusProject`) through `useProjectPipeline`; the current step's button is the project's `nextAction` (`projects/pipeline.ts`), the same one the pipeline card's Next step shows.
@@ -63,15 +63,13 @@ any module. Another module is imported only through its `index.ts` (`@/modules/w
   `run-form.ts` (validation against the preset's bounds, the create body, and a clone's values from a run's `config`), `report.ts` (reads the run's untrusted `report`:
   scores, confusion matrix, near duplicates, failure code), `format.ts` (run durations), `errors.ts`, `routes.tsx` (`/w/$slug/projects/$projectId/training`, the runs
   list and the project's Training tab, with `.../training/new`, a step wizard with the steps in the card header, a Recommended | Custom switch on its Settings step, and `?clone=<run>` to start from a run, and
-  `.../training/$runId`, the run page: stats and progress bar, Clone, Stop behind a confirm dialog, and Metrics, Logs and Config tabs), `pages/`, `components/`.
+  `.../training/$runId`, the run page: stats and progress bar, Clone, Stop behind a confirm dialog, and Metrics, Steps and Config tabs), `pages/`, `components/`.
 - `src/modules/deployments/`: `constants.ts` (tabs, snippet languages, problem codes), `status.ts` (deployment status to UI table: palette, glyph, polling, which of Stop,
   Start and Test apply), `api.ts` (list and one deployment polled while deploying, create with an `Idempotency-Key` per attempt and `acknowledge_risk`, stop, start,
   delete, schema, test calls, a run's lineage), `errors.ts`, `routes.tsx` (`/w/$slug/projects/$projectId/deployments`, the project's Deployments tab, and
   `.../deployments/$deploymentId`: Stop or Start, Delete behind a confirm, and Integration and Test tabs), `pages/`, `components/` (`DeployRunButton`, shown on a
   succeeded run's page: deploys behind a dialog, asks to accept the risk for a run with no test split, and shows the new key once). `DeploymentStatus` itself lives in
   `projects/constants.ts`, since the overview's pipeline reads it too.
-- `src/modules/models/`: `api.ts` (the project's registered model versions, publish, stage moves, register a run's model), `routes.tsx`
-  (`/w/$slug/projects/$projectId/models`, the project's Models tab: score from the run, one status badge, Promote behind a confirm), `status.ts` (stage and promotion to one status), `components/` (`PromoteDialog`, `ModelMenu` with the stage moves), `pages/`. The run page's Register model card (`training/components/RunModel.tsx`) uses it.
 - Routes live in each module's `routes.tsx` (path, guards, loaders, `component: SomePage`) and are assembled into the tree in `src/router.tsx`; `src/root-route.tsx` is the root.
   A route that is a level of the hierarchy sets `staticData: { crumb }` (`textCrumb('key')` or a small component that reads its params and the cached
   query, see `src/shared/ui/crumbs.tsx`); the shell breadcrumb renders the matched crumbs, so pages have no "Back to ..." links. Pages that sit under
@@ -119,8 +117,7 @@ not run once the page unmounts, so use `mutateAsync` when a refetch can swap the
   `src/components/`, check that neither Chakra nor an existing file there already covers it.
 - Auth is Zitadel hosted login, code + PKCE. Do not build password or signup forms; signup is `prompt=create`.
 - `VITE_*` values are public and inlined at build time. Never put a secret in them.
-- Cross-repo: a new env var, port or route needs the matching change in `../k8s` and the workflow's build args
-  (skill `deploy-k8s`). Do not edit or push `../k8s` unless asked; a push there deploys to production.
+- Cross-repo: an API call, response shape or user-facing flow change requires checking `../core-backend` for the route, schema, contract tests, OpenAPI snapshot and docs; if the backend changed first, check the affected screen, generated `src/shared/api/schema.d.ts` and this file. A new env var, port or route also needs the matching change in `../k8s` and the workflow's build args (skill `deploy-k8s`). Do not edit or push `../k8s` unless asked; a push there deploys to production.
 
 ## Commits
 

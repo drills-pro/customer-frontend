@@ -1,6 +1,6 @@
 # @drillspro/app
 
-The drills.pro customer app: login, signup, and workspaces (switcher, create, members and invitations, settings), on a Chakra UI v3 theme, with a component showcase at `/showcase`. Sign-in is Zitadel's hosted login; the API is `core-backend`; it deploys through `k8s` (`apps/frontend-user`).
+The drills.pro customer app: login, signup, and workspaces (switcher, create, members and invitations, settings), on a Chakra UI v3 theme, with a component showcase at `/showcase`. Sign-in is Zitadel's hosted login; the API is `core-backend`; it deploys through `k8s` (`apps/frontend-user`). Design docs are in [`../planning/README.md`](../planning/README.md).
 
 ## The app
 

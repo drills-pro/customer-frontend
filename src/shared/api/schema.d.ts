@@ -4852,7 +4852,7 @@ export interface components {
      * @description Mirrors the usage_events.resource_type CHECK.
      * @enum {string}
      */
-    UsageResource: 'training' | 'storage_dataset' | 'storage_model' | 'inference';
+    UsageResource: 'training' | 'storage_dataset' | 'storage_model' | 'inference' | 'member_active';
     /** UsageTotal */
     UsageTotal: {
       /**

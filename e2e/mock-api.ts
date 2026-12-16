@@ -135,6 +135,7 @@ export interface PresetRec {
   memory_bytes: number;
   gpu: number;
   max_runtime_s: number;
+  estimated_gpu_minutes: number;
   /** Bounds for a task from before bundles; the default values alone for a task trained by a bundle (as production sends). */
   hyperparameters: Record<'epochs' | 'batch_size' | 'image_size', { default: number; min: number; max: number } | number>;
   vram_gb: number | null;
@@ -389,6 +390,7 @@ function preset(name: string, epochs: number, batch: number): PresetRec {
     memory_bytes: 8 * 1024 ** 3,
     gpu: 0,
     max_runtime_s: 7200,
+    estimated_gpu_minutes: 15,
     hyperparameters: {
       epochs: { default: epochs, min: 1, max: 100 },
       batch_size: { default: batch, min: 1, max: 256 },

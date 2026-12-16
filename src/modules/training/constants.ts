@@ -57,6 +57,7 @@ export const ProblemCode = {
   OutOfRange: 'hyperparameter_out_of_range',
   InvalidState: 'invalid_training_state',
   CancelFailed: 'training_cancel_failed',
+  QuotaExhausted: 'quota_exhausted',
 } as const;
 export type ProblemCode = (typeof ProblemCode)[keyof typeof ProblemCode];
 /** Codes that mean this project cannot train at all, so the page shows why instead of the form. */

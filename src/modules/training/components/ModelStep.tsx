@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Center, Flex, Grid, Stack, Text } from '@chakra-ui/react';
+import { Alert, Badge, Box, Button, Center, Flex, Grid, Stack, Text } from '@chakra-ui/react';
 import { Cpu } from 'pixelarticons/react';
 import { useTranslation } from 'react-i18next';
 import { TASK_ICONS, type TaskType } from '@/modules/projects';
@@ -75,6 +75,7 @@ export function ModelStep({
   const label = usePresetLabel();
   const resources = usePresetResources();
   const Icon = taskIcon(task);
+  const selected = presets.find((p) => p.name === preset);
 
   return (
     <Stack as="section" gap="5">
@@ -202,6 +203,14 @@ export function ModelStep({
           );
         })}
       </Stack>
+      {selected && selected.estimated_gpu_minutes > 0 && (
+        <Alert.Root status="warning" data-testid="training-gpu-estimate" data-minutes={selected.estimated_gpu_minutes}>
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Description>{t('training.model.gpuEstimate', { minutes: selected.estimated_gpu_minutes })}</Alert.Description>
+          </Alert.Content>
+        </Alert.Root>
+      )}
     </Stack>
   );
 }

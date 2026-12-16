@@ -166,6 +166,25 @@ test('a text project has no image size and does not send one', async ({ page, ap
   expect(api.runBodies[0]).not.toHaveProperty('hyperparameters.image_size');
 });
 
+test('the selected preset warns how many GPU minutes a typical run uses', async ({ page, api }) => {
+  withVersion(api);
+  api.presets = [bundlePreset('small', 30, 16), { ...bundlePreset('medium', 40, 8), estimated_gpu_minutes: 25 }];
+  await page.goto(NEW);
+  await expect(page.getByTestId('training-gpu-estimate')).toHaveAttribute('data-minutes', '15');
+  await page.getByTestId('training-preset-medium').click();
+  await expect(page.getByTestId('training-gpu-estimate')).toHaveAttribute('data-minutes', '25');
+});
+
+test('a free workspace at its monthly GPU limit sees the quota message', async ({ page, api }) => {
+  withVersion(api);
+  api.failCreates = [{ status: 402, code: 'quota_exhausted' }];
+  await page.goto(NEW);
+  await toSettings(page);
+  await page.getByTestId('training-start').click();
+  await expect(page.getByTestId('training-error')).toBeVisible();
+  await expect(page.getByTestId('training-start')).toBeEnabled();
+});
+
 test('a task with no presets says it cannot train', async ({ page, api }) => {
   withVersion(api);
   api.presets = [];

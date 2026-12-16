@@ -850,7 +850,8 @@
       "earlyStopping_other": "stops early after {{count}} epochs without improvement",
       "noEarlyStopping": "runs every epoch",
       "recommended": "Recommended",
-      "technical": "Technical details"
+      "technical": "Technical details",
+      "gpuEstimate": "A typical run uses about {{minutes}} GPU minutes. Your actual use may differ."
     },
     "preset": {
       "small": {
@@ -936,7 +937,8 @@
       "outOfRange": "A setting is outside its allowed range. Check the settings and try again.",
       "invalidState": "This run has already ended.",
       "versionGone": "That dataset version is no longer available. Pick another one.",
-      "cancelFailed": "The run could not be stopped right now. It is unchanged; try again in a moment."
+      "cancelFailed": "The run could not be stopped right now. It is unchanged; try again in a moment.",
+      "quotaExhausted": "This workspace has used its included GPU minutes for this month. Upgrade to keep training."
     },
     "status": {
       "submitted": "Queued",

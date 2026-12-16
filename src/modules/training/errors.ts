@@ -4,6 +4,7 @@ import { ProblemCode } from '@/modules/training/constants';
 
 const CONFLICT = 409;
 const NOT_FOUND = 404;
+const PAYMENT_REQUIRED = 402;
 const TOO_MANY_REQUESTS = 429;
 const SERVICE_UNAVAILABLE = 503;
 
@@ -18,10 +19,12 @@ const BY_CODE: Record<ProblemCode, string> = {
   [ProblemCode.OutOfRange]: 'training.error.outOfRange',
   [ProblemCode.InvalidState]: 'training.error.invalidState',
   [ProblemCode.CancelFailed]: 'training.error.cancelFailed',
+  [ProblemCode.QuotaExhausted]: 'training.error.quotaExhausted',
 };
 
 /** Locale key for a training error: the problem `code` first (server text is never shown), then the status, then the app-wide fallbacks. */
 export const trainingErrorKey = problemErrorKey(BY_CODE, {
+  [PAYMENT_REQUIRED]: BY_CODE[ProblemCode.QuotaExhausted],
   [TOO_MANY_REQUESTS]: BY_CODE[ProblemCode.TooManyRuns],
   [SERVICE_UNAVAILABLE]: BY_CODE[ProblemCode.StartFailed],
 });

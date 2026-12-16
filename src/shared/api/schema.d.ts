@@ -2936,6 +2936,11 @@ export interface components {
      * @enum {string}
      */
     FailureCode: 'oom' | 'bad_data' | 'unsupported' | 'timeout' | 'internal';
+    /** GpuMinutes */
+    GpuMinutes: {
+      /** Included Gpu Minutes Per Month */
+      included_gpu_minutes_per_month: number;
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -3650,10 +3655,13 @@ export interface components {
       archives: components['schemas']['Archives'];
       concurrency: components['schemas']['Concurrency'];
       deployments: components['schemas']['Deployments'];
+      gpu_minutes: components['schemas']['GpuMinutes'];
       huggingface: components['schemas']['HuggingFace'];
       images: components['schemas']['Images'];
       plan_tier: components['schemas']['PlanTier'];
       predict: components['schemas']['Predict'];
+      projects: components['schemas']['Projects'];
+      seats: components['schemas']['Seats'];
       tables: components['schemas']['Tables'];
       /**
        * Updated At
@@ -3671,9 +3679,12 @@ export interface components {
       archives: components['schemas']['Archives'];
       concurrency: components['schemas']['Concurrency'];
       deployments: components['schemas']['Deployments'];
+      gpu_minutes: components['schemas']['GpuMinutes'];
       huggingface: components['schemas']['HuggingFace'];
       images: components['schemas']['Images'];
       predict: components['schemas']['Predict'];
+      projects: components['schemas']['Projects'];
+      seats: components['schemas']['Seats'];
       tables: components['schemas']['Tables'];
     };
     /**
@@ -3997,6 +4008,11 @@ export interface components {
       /** Team Id */
       team_id: string | null;
     };
+    /** Projects */
+    Projects: {
+      /** Max Projects Per Tenant */
+      max_projects_per_tenant: number;
+    };
     /**
      * Resample
      * @description PIL resampling filter of the resize to a square `image_size` (the trainer mirrors this enum, contract-tested).
@@ -4055,6 +4071,11 @@ export interface components {
      * @enum {string}
      */
     Scope: 'predict';
+    /** Seats */
+    Seats: {
+      /** Max Seats Per Tenant */
+      max_seats_per_tenant: number;
+    };
     /**
      * ServingParams
      * @description The knobs a task's serving functions read; a function ignores the ones it has no use for.
@@ -7194,6 +7215,7 @@ export interface operations {
         team_id?: string | null;
       };
       header?: {
+        'Idempotency-Key'?: string | null;
         'x-tenant-id'?: string | null;
         'x-user-id'?: string | null;
       };

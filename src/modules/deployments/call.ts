@@ -38,15 +38,15 @@ export function buildCall(apiUrl: string, projectId: string, schema: DeploymentS
     expired: false,
   };
 
-  const headerLines = Object.entries(headers).map(([k, v]) => `  -H '${k}: ${v}' \\`);
-  const curl = [`curl -X POST '${endpoint}' \\`, ...headerLines, `  -d '${JSON.stringify(body)}'`].join('\n');
+  const headerLines = Object.entries(headers).map(([k, v]) => `  -H ${shellQuote(`${k}: ${v}`)} \\`);
+  const curl = [`curl -X POST ${shellQuote(endpoint)} \\`, ...headerLines, `  -d ${shellQuote(JSON.stringify(body))}`].join('\n');
   const python = [
     'import requests',
     '',
     'res = requests.post(',
     `    ${JSON.stringify(endpoint)},`,
-    `    headers=${pythonDict(headers)},`,
-    `    json=${pythonDict(body)},`,
+    `    headers=${pythonLiteral(headers, '    ')},`,
+    `    json=${pythonLiteral(body, '    ')},`,
     ')',
     'print(res.json())',
   ].join('\n');
@@ -62,10 +62,25 @@ export function buildCall(apiUrl: string, projectId: string, schema: DeploymentS
   return { endpoint, curl, python, javascript, request, response };
 }
 
-/** A Python dict literal for a JSON value: the same keys and strings, with Python's null, true and false. */
-function pythonDict(value: unknown): string {
-  return JSON.stringify(value, null, 4)
-    .replace(/\bnull\b/g, 'None')
-    .replace(/\btrue\b/g, 'True')
-    .replace(/\bfalse\b/g, 'False');
+/** A single-quoted shell word: the text is passed through unchanged, even when it holds a quote. */
+function shellQuote(text: string): string {
+  return `'${text.replace(/'/g, `'\\''`)}'`;
+}
+
+/** A Python literal for a JSON value, indented under `indent`. Only the JSON types change; text inside strings is kept as typed. */
+function pythonLiteral(value: unknown, indent: string): string {
+  if (value === null) return 'None';
+  if (value === true) return 'True';
+  if (value === false) return 'False';
+  const inner = `${indent}    `;
+  if (Array.isArray(value)) {
+    if (value.length === 0) return '[]';
+    return `[\n${value.map((v) => `${inner}${pythonLiteral(v, inner)}`).join(',\n')}\n${indent}]`;
+  }
+  if (typeof value === 'object') {
+    const entries = Object.entries(value);
+    if (entries.length === 0) return '{}';
+    return `{\n${entries.map(([k, v]) => `${inner}${JSON.stringify(k)}: ${pythonLiteral(v, inner)}`).join(',\n')}\n${indent}}`;
+  }
+  return JSON.stringify(value);
 }

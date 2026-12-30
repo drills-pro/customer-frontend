@@ -3,7 +3,14 @@ import { useRef } from 'react';
 /** The header core-api replays an answer under, so a retry of one attempt never makes a second record. */
 export const IDEMPOTENCY_HEADER = 'Idempotency-Key';
 
-export const newIdempotencyKey = (): string => crypto.randomUUID();
+/** A random v4 UUID. `getRandomValues` works on plain http too, where `randomUUID` is missing. */
+export const newIdempotencyKey = (): string => {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const hex = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+};
 
 /**
  * Keys for one form's attempts. `keyFor(signature)` returns the same key while the signature is unchanged and a fresh one when it

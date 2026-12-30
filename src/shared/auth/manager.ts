@@ -1,4 +1,4 @@
-import { UserManager, type User } from 'oidc-client-ts';
+import { InMemoryWebStorage, UserManager, WebStorageStateStore, type User } from 'oidc-client-ts';
 import { cfg } from '@/config';
 
 // Zitadel hosted login (code + PKCE): it owns the password, MFA, passkey and registration screens.
@@ -11,6 +11,8 @@ export const manager = new UserManager({
   post_logout_redirect_uri: `${location.origin}/login`,
   response_type: 'code',
   scope: `openid profile email urn:zitadel:iam:org:project:id:${cfg.projectId}:aud`,
+  // Tokens stay in memory: a script injected into the page cannot read them from session storage. A reload signs in again.
+  userStore: new WebStorageStateStore({ store: new InMemoryWebStorage() }),
   automaticSilentRenew: false, // ponytail: tokens live minutes; a 401 sends the user back to login. Add offline_access + renew if that annoys.
 });
 

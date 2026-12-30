@@ -5,7 +5,7 @@ import { rootRoute } from '@/root-route';
 
 /** Only in-app paths may be returned to. */
 const validateSearch = (s: Record<string, unknown>): { return_to?: string } => ({
-  return_to: typeof s.return_to === 'string' && s.return_to.startsWith('/') ? s.return_to : undefined,
+  return_to: typeof s.return_to === 'string' && s.return_to.startsWith('/') && !/^\/[/\\]/.test(s.return_to) ? s.return_to : undefined,
 });
 
 /** A signed-in visitor has no business on login or signup. */
